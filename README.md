@@ -6,7 +6,7 @@
 
 > A comprehensive workforce management and financial tracking system built for  
 > **TAJ AL RAWNAQ**, a Dubai-based technical services company specializing in  
-> HVAC, electromechanical, plumbing, carpentry, and more.
+> HVAC, electromechanical, plumbing, carpentry, and many more.
 
 &nbsp;
 
