@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useRef, Suspense } from "react";
+import { useState, useMemo, useRef, useEffect, Suspense } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { AxiosError } from "axios";
 import { motion } from "motion/react";
@@ -8,6 +8,8 @@ import { employeesApi } from "@/lib/api";
 import { useAuth } from "@/providers/auth-provider";
 import type { Employee, Permission } from "@/types";
 import { cn } from "@/lib/utils";
+import { usePagination } from "@/hooks/use-pagination";
+import { TablePagination } from "@/components/ui/table-pagination";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -148,6 +150,21 @@ function EmployeesContent() {
       return matchesSearch && matchesRole;
     });
   }, [employees, searchQuery, roleFilter]);
+
+  const {
+    currentPage: employeesPage,
+    pageSize: employeesPageSize,
+    totalItems: employeesTotalItems,
+    paginatedItems: paginatedEmployees,
+    handlePageChange: handleEmployeesPageChange,
+    handlePageSizeChange: handleEmployeesPageSizeChange,
+    resetPage: resetEmployeesPage,
+  } = usePagination(filteredEmployees);
+
+  // Reset page when filters change
+  useEffect(() => {
+    resetEmployeesPage();
+  }, [searchQuery, roleFilter, resetEmployeesPage]);
 
   const stats = {
     total: employees.length,
@@ -522,7 +539,7 @@ function EmployeesContent() {
                         </TableCell>
                       </TableRow>
                     ) : (
-                      filteredEmployees.map((employee) => {
+                      paginatedEmployees.map((employee) => {
                         const roleConfig = ROLE_CONFIG[employee.role as keyof typeof ROLE_CONFIG] || ROLE_CONFIG.EMPLOYEE;
                         const RoleIcon = roleConfig.icon;
                         return (
@@ -585,6 +602,13 @@ function EmployeesContent() {
                   </TableBody>
                 </Table>
               </div>
+              <TablePagination
+                currentPage={employeesPage}
+                totalItems={employeesTotalItems}
+                pageSize={employeesPageSize}
+                onPageChange={handleEmployeesPageChange}
+                onPageSizeChange={handleEmployeesPageSizeChange}
+              />
             </CardContent>
           </Card>
         </TabsContent>

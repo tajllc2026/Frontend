@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useRef, Suspense } from "react";
+import { useState, useMemo, useRef, useEffect, Suspense } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { AxiosError } from "axios";
 import { motion } from "motion/react";
@@ -8,6 +8,8 @@ import { workersApi, companiesApi } from "@/lib/api";
 import { useAuth } from "@/providers/auth-provider";
 import type { Worker } from "@/types";
 import { cn } from "@/lib/utils";
+import { usePagination } from "@/hooks/use-pagination";
+import { TablePagination } from "@/components/ui/table-pagination";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -171,6 +173,21 @@ function WorkersContent() {
       return matchesStatus && matchesCategory && matchesParentCompany;
     });
   }, [workers, statusFilter, categoryFilter, parentCompanyFilter]);
+
+  const {
+    currentPage: workersPage,
+    pageSize: workersPageSize,
+    totalItems: workersTotalItems,
+    paginatedItems: paginatedWorkers,
+    handlePageChange: handleWorkersPageChange,
+    handlePageSizeChange: handleWorkersPageSizeChange,
+    resetPage: resetWorkersPage,
+  } = usePagination(filteredWorkers);
+
+  // Reset page when filters change
+  useEffect(() => {
+    resetWorkersPage();
+  }, [searchQuery, statusFilter, categoryFilter, parentCompanyFilter, resetWorkersPage]);
 
   const stats = {
     total: allWorkers.length,
@@ -628,7 +645,7 @@ function WorkersContent() {
                         </TableCell>
                       </TableRow>
                     ) : (
-                      filteredWorkers.map((worker) => {
+                      paginatedWorkers.map((worker) => {
                         const visaStatus = getVisaExpiryStatus(worker.visaExpiry);
                         return (
                           <TableRow
@@ -702,6 +719,13 @@ function WorkersContent() {
                   </TableBody>
                 </Table>
               </div>
+              <TablePagination
+                currentPage={workersPage}
+                totalItems={workersTotalItems}
+                pageSize={workersPageSize}
+                onPageChange={handleWorkersPageChange}
+                onPageSizeChange={handleWorkersPageSizeChange}
+              />
             </CardContent>
           </Card>
         </TabsContent>

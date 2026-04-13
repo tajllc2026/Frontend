@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import { useState, useEffect, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "motion/react";
+import { usePagination } from "@/hooks/use-pagination";
+import { TablePagination } from "@/components/ui/table-pagination";
 import {
   DollarSign,
   Plus,
@@ -190,6 +192,50 @@ export default function PaymentsPage() {
       (e.remarks || "").toLowerCase().includes(q)
     );
   }, [expenditures, expSearch]);
+
+  // Pagination hooks for all 3 tables
+  const {
+    currentPage: companyPayPage,
+    pageSize: companyPayPageSize,
+    totalItems: companyPayTotalItems,
+    paginatedItems: paginatedCompanyPayments,
+    handlePageChange: handleCompanyPayPageChange,
+    handlePageSizeChange: handleCompanyPayPageSizeChange,
+    resetPage: resetCompanyPayPage,
+  } = usePagination(filteredCompanyPayments);
+
+  const {
+    currentPage: workerPayPage,
+    pageSize: workerPayPageSize,
+    totalItems: workerPayTotalItems,
+    paginatedItems: paginatedWorkerPayments,
+    handlePageChange: handleWorkerPayPageChange,
+    handlePageSizeChange: handleWorkerPayPageSizeChange,
+    resetPage: resetWorkerPayPage,
+  } = usePagination(workerPayments);
+
+  const {
+    currentPage: expPage,
+    pageSize: expPageSize,
+    totalItems: expTotalItems,
+    paginatedItems: paginatedExpenditures,
+    handlePageChange: handleExpPageChange,
+    handlePageSizeChange: handleExpPageSizeChange,
+    resetPage: resetExpPage,
+  } = usePagination(filteredExpenditures);
+
+  // Reset pages when filters change
+  useEffect(() => {
+    resetCompanyPayPage();
+  }, [companyMonthFilter, companyYearFilter, companySearch, resetCompanyPayPage]);
+
+  useEffect(() => {
+    resetWorkerPayPage();
+  }, [workerMonthFilter, workerYearFilter, workerPassportSearch, resetWorkerPayPage]);
+
+  useEffect(() => {
+    resetExpPage();
+  }, [expMonthFilter, expYearFilter, expSearch, resetExpPage]);
 
   const { data: workers = [] } = useQuery({
     queryKey: ["workers"],
@@ -604,7 +650,7 @@ export default function PaymentsPage() {
                           </TableCell>
                         </TableRow>
                       ) : (
-                        filteredCompanyPayments.map((payment, index) => (
+                        paginatedCompanyPayments.map((payment, index) => (
                           <motion.tr
                             key={payment._id}
                             initial={{ opacity: 0, y: 20 }}
@@ -674,6 +720,13 @@ export default function PaymentsPage() {
                   </TableBody>
                 </Table>
               )}
+              <TablePagination
+                currentPage={companyPayPage}
+                totalItems={companyPayTotalItems}
+                pageSize={companyPayPageSize}
+                onPageChange={handleCompanyPayPageChange}
+                onPageSizeChange={handleCompanyPayPageSizeChange}
+              />
             </CardContent>
           </Card>
         </TabsContent>
@@ -797,7 +850,7 @@ export default function PaymentsPage() {
                           </TableCell>
                         </TableRow>
                       ) : (
-                        workerPayments.map((payment, index) => (
+                        paginatedWorkerPayments.map((payment, index) => (
                           <motion.tr
                             key={payment._id}
                             initial={{ opacity: 0, y: 20 }}
@@ -863,6 +916,13 @@ export default function PaymentsPage() {
                   </TableBody>
                 </Table>
               )}
+              <TablePagination
+                currentPage={workerPayPage}
+                totalItems={workerPayTotalItems}
+                pageSize={workerPayPageSize}
+                onPageChange={handleWorkerPayPageChange}
+                onPageSizeChange={handleWorkerPayPageSizeChange}
+              />
             </CardContent>
           </Card>
         </TabsContent>
@@ -975,7 +1035,7 @@ export default function PaymentsPage() {
                           </TableCell>
                         </TableRow>
                       ) : (
-                        filteredExpenditures.map((expense, index) => (
+                        paginatedExpenditures.map((expense, index) => (
                           <motion.tr
                             key={expense._id}
                             initial={{ opacity: 0, y: 20 }}
@@ -1032,6 +1092,13 @@ export default function PaymentsPage() {
                   </TableBody>
                 </Table>
               )}
+              <TablePagination
+                currentPage={expPage}
+                totalItems={expTotalItems}
+                pageSize={expPageSize}
+                onPageChange={handleExpPageChange}
+                onPageSizeChange={handleExpPageSizeChange}
+              />
             </CardContent>
           </Card>
         </TabsContent>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useRef, Suspense } from "react";
+import { useState, useMemo, useRef, useEffect, Suspense } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { AxiosError } from "axios";
@@ -9,6 +9,8 @@ import { companiesApi } from "@/lib/api";
 import { useAuth } from "@/providers/auth-provider";
 import type { Company } from "@/types";
 import { cn } from "@/lib/utils";
+import { usePagination } from "@/hooks/use-pagination";
+import { TablePagination } from "@/components/ui/table-pagination";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -129,6 +131,21 @@ function CompaniesContent() {
       );
     });
   }, [companies, searchQuery]);
+
+  const {
+    currentPage: companiesPage,
+    pageSize: companiesPageSize,
+    totalItems: companiesTotalItems,
+    paginatedItems: paginatedCompanies,
+    handlePageChange: handleCompaniesPageChange,
+    handlePageSizeChange: handleCompaniesPageSizeChange,
+    resetPage: resetCompaniesPage,
+  } = usePagination(filteredCompanies);
+
+  // Reset page when search changes
+  useEffect(() => {
+    resetCompaniesPage();
+  }, [searchQuery, resetCompaniesPage]);
 
   const handleViewCompany = (company: Company) => {
     setSelectedCompany(company);
@@ -369,7 +386,7 @@ function CompaniesContent() {
                         </TableCell>
                       </TableRow>
                     ) : (
-                      filteredCompanies.map((company) => (
+                      paginatedCompanies.map((company) => (
                         <TableRow key={company._id}>
                           <TableCell className="font-medium">
                             <div className="flex items-center gap-3">
@@ -418,6 +435,13 @@ function CompaniesContent() {
                   </TableBody>
                 </Table>
               </div>
+              <TablePagination
+                currentPage={companiesPage}
+                totalItems={companiesTotalItems}
+                pageSize={companiesPageSize}
+                onPageChange={handleCompaniesPageChange}
+                onPageSizeChange={handleCompaniesPageSizeChange}
+              />
             </CardContent>
           </Card>
         </TabsContent>
