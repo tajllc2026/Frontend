@@ -1,0 +1,100 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 220 20% 15%;
+    --card: 0 0% 100%;
+    --card-foreground: 220 20% 15%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 20% 15%;
+    --primary: 220 60% 30%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 38 45% 55%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 220 14% 96%;
+    --muted-foreground: 220 10% 45%;
+    --accent: 0 70% 50%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 220 60% 30%;
+    --chart-1: 220 60% 30%;
+    --chart-2: 38 45% 55%;
+    --chart-3: 0 70% 50%;
+    --chart-4: 220 14% 70%;
+    --chart-5: 38 60% 70%;
+    --radius: 0.5rem;
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 220 20% 15%;
+    --sidebar-primary: 220 60% 30%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 14% 96%;
+    --sidebar-accent-foreground: 220 20% 15%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 220 60% 30%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* Skeleton Loader Animations */
+@keyframes skeleton-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.skeleton-bar {
+  background: linear-gradient(90deg, #e5e5e5 0%, #d4d4d4 50%, #e5e5e5 100%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.8s linear infinite;
+  border-radius: 6px;
+}
+
+.skeleton-card {
+  position: relative;
+  border-radius: 12px;
+  background: transparent;
+  overflow: hidden;
+  contain: layout paint;
+}
+
+.skeleton-card::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: 11px;
+  padding: 1.5px;
+  background: linear-gradient(90deg, #d4d4d4 0%, #d4d4d4 30%, #404040 45%, #171717 50%, #404040 55%, #d4d4d4 70%, #d4d4d4 100%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 2s linear infinite;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+.skeleton-card-inner {
+  position: relative;
+  z-index: 1;
+}

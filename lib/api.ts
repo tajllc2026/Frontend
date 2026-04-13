@@ -1,0 +1,307 @@
+import apiClient from "./axios";
+import type {
+  Worker,
+  Employee,
+  Company,
+  CompanyPayment,
+  WorkerPayment,
+  CompanyExpenditure,
+  CompanyExpenditureFormData,
+  DashboardStats,
+  LoginCredentials,
+  LoginResponse,
+  WorkerOption,
+} from "@/types";
+
+// Auth API
+export const authApi = {
+  login: async (credentials: LoginCredentials) => {
+    const { data } = await apiClient.post<LoginResponse>(
+      "/user/login",
+      credentials
+    );
+    return data;
+  },
+  logout: async () => {
+    const { data } = await apiClient.post("/user/logout");
+    return data;
+  },
+  getCurrentUser: async () => {
+    const { data } = await apiClient.get("/user/currentUser");
+    return data;
+  },
+  refreshToken: async () => {
+    const { data } = await apiClient.post("/user/refreshAccessToken");
+    return data;
+  },
+  forgotPassword: async (email: string) => {
+    const { data } = await apiClient.post("/user/forgotPassword", { email });
+    return data;
+  },
+  resetPassword: async (token: string, newPassword: string) => {
+    const { data } = await apiClient.patch(`/user/resetPassword/${token}`, {
+      newPassword,
+    });
+    return data;
+  },
+};
+
+// Dashboard API
+export const dashboardApi = {
+  getStats: async (year?: string): Promise<DashboardStats> => {
+    const url = year ? `/company_Overview?year=${year}` : "/company_Overview";
+    const { data } = await apiClient.get(url);
+    return data.data || data;
+  },
+};
+
+// Workers API
+export const workersApi = {
+  getAll: async (passportNumber?: string, name?: string): Promise<Worker[]> => {
+    const params = new URLSearchParams();
+    if (passportNumber) params.append("passportNumber", passportNumber);
+    if (name) params.append("name", name);
+    const url = `/worker/viewAllWorker${params.toString() ? `?${params.toString()}` : ""}`;
+    const { data } = await apiClient.get(url);
+    return data.data || data;
+  },
+  searchByName: async (name: string): Promise<Worker[]> => {
+    const params = new URLSearchParams();
+    params.append("name", name);
+    const { data } = await apiClient.get(`/worker/viewOneWorker?${params.toString()}`);
+    return data.data || data;
+  },
+  searchByPassport: async (passportNumber: string): Promise<Worker[]> => {
+    const params = new URLSearchParams();
+    params.append("passportNumber", passportNumber);
+    const { data } = await apiClient.get(`/worker/viewOneWorker?${params.toString()}`);
+    return data.data || data;
+  },
+  getOne: async (passportNumber?: string, name?: string): Promise<Worker> => {
+    const params = new URLSearchParams();
+    if (passportNumber) params.append("passportNumber", passportNumber);
+    if (name) params.append("name", name);
+    const { data } = await apiClient.get(`/worker/viewOneWorker?${params.toString()}`);
+    return data.data || data;
+  },
+  create: async (formData: FormData): Promise<Worker> => {
+    const { data } = await apiClient.post("/worker/addNewWorker", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    return data.data || data;
+  },
+  update: async (formData: FormData): Promise<Worker> => {
+    const { data } = await apiClient.patch(
+      "/worker/updateWorkerdetails",
+      formData,
+      {
+        headers: { "Content-Type": "multipart/form-data" },
+      }
+    );
+    return data.data || data;
+  },
+};
+
+// Employees API
+export const employeesApi = {
+  getAll: async (): Promise<Employee[]> => {
+    const { data } = await apiClient.get("/employee/viewAllEmployee");
+    return data.data || data;
+  },
+  create: async (formData: FormData): Promise<Employee> => {
+    const { data } = await apiClient.post(
+      "/employee/addNewEmployee",
+      formData,
+      {
+        headers: { "Content-Type": "multipart/form-data" },
+      }
+    );
+    return data.data || data;
+  },
+  update: async (formData: FormData): Promise<Employee> => {
+    const { data } = await apiClient.patch(
+      "/employee/updateEmployeeDetails",
+      formData,
+      {
+        headers: { "Content-Type": "multipart/form-data" },
+      }
+    );
+    return data.data || data;
+  },
+};
+
+// Companies API
+export const companiesApi = {
+  getAll: async (): Promise<Company[]> => {
+    const { data } = await apiClient.get("/company/viewAllCompany");
+    return data.data || data;
+  },
+  getAllWorkersWithNameId: async (): Promise<WorkerOption[]> => {
+    const { data } = await apiClient.get("/company/viewAllWorkerwithName_Id");
+    return data.data || data;
+  },
+  create: async (formData: FormData): Promise<Company> => {
+    const { data } = await apiClient.post("/company/addNewCompany", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    return data.data || data;
+  },
+  update: async (formData: FormData): Promise<Company> => {
+    const { data } = await apiClient.patch(
+      "/company/updateCompanydetails",
+      formData,
+      {
+        headers: { "Content-Type": "multipart/form-data" },
+      }
+    );
+    return data.data || data;
+  },
+  addDocuments: async (formData: FormData): Promise<Company> => {
+    const { data } = await apiClient.post(
+      "/company/addCompanyDocuments",
+      formData,
+      {
+        headers: { "Content-Type": "multipart/form-data" },
+      }
+    );
+    return data.data || data;
+  },
+  addDocumentsWithProgress: async (
+    formData: FormData,
+    onUploadProgress: (progress: number) => void
+  ): Promise<Company> => {
+    const { data } = await apiClient.post(
+      "/company/addCompanyDocuments",
+      formData,
+      {
+        headers: { "Content-Type": "multipart/form-data" },
+        onUploadProgress: (progressEvent) => {
+          if (progressEvent.total) {
+            const percent = Math.round(
+              (progressEvent.loaded * 100) / progressEvent.total
+            );
+            onUploadProgress(percent);
+          }
+        },
+      }
+    );
+    return data.data || data;
+  },
+  deleteDocument: async (id: string, fileUrl: string): Promise<void> => {
+    await apiClient.patch("/company/deleteAdocument", { id, Fileurl: fileUrl });
+  },
+};
+
+// Company Payment to Owner Monthly API
+export const companyPaymentsApi = {
+  getAll: async (
+    month?: string,
+    year?: string
+  ): Promise<CompanyPayment[]> => {
+    const params = new URLSearchParams();
+    if (month) params.append("month", month.toLowerCase());
+    if (year) params.append("year", year);
+    const { data } = await apiClient.get(
+      `/companyPaymentToOwner_Monthly/viewAllPayment${params.toString() ? `?${params.toString()}` : ""}`
+    );
+    return data.data || data;
+  },
+  create: async (formData: FormData): Promise<CompanyPayment> => {
+    const { data } = await apiClient.post(
+      "/companyPaymentToOwner_Monthly/addPayment",
+      formData,
+      {
+        headers: { "Content-Type": "multipart/form-data" },
+      }
+    );
+    return data.data || data;
+  },
+  update: async (
+    formData: FormData
+  ): Promise<CompanyPayment> => {
+    const { data } = await apiClient.patch(
+      "/companyPaymentToOwner_Monthly/updatePaymentdetails",
+      formData,
+      {
+        headers: { "Content-Type": "multipart/form-data" },
+      }
+    );
+    return data.data || data;
+  },
+};
+
+// Worker Payment API (Owner Payment to Worker Monthly)
+export const workerPaymentsApi = {
+  getAll: async (month?: string, year?: string, passportNumber?: string): Promise<WorkerPayment[]> => {
+    const params = new URLSearchParams();
+    if (month) params.append("month", month.toLowerCase());
+    if (year) params.append("year", year);
+    if (passportNumber) params.append("passportNumber", passportNumber);
+    const { data } = await apiClient.get(
+      `/ownerPaymentToWorker_Monthly/viewAllPayment${params.toString() ? `?${params.toString()}` : ""}`
+    );
+    return data.data || data;
+  },
+  create: async (formData: FormData): Promise<WorkerPayment> => {
+    const { data } = await apiClient.post(
+      "/ownerPaymentToWorker_Monthly/addPayment",
+      formData,
+      {
+        headers: { "Content-Type": "multipart/form-data" },
+      }
+    );
+    return data.data || data;
+  },
+  update: async (
+    formData: FormData
+  ): Promise<WorkerPayment> => {
+    const { data } = await apiClient.patch(
+      "/ownerPaymentToWorker_Monthly/updatePaymentdetails",
+      formData,
+      {
+        headers: { "Content-Type": "multipart/form-data" },
+      }
+    );
+    return data.data || data;
+  },
+};
+
+// Company Expenditure API
+export const expenditureApi = {
+  getAll: async (
+    year: string,
+    month?: string
+  ): Promise<CompanyExpenditure[]> => {
+    const params = new URLSearchParams();
+    params.append("year", year);
+    if (month) params.append("month", month);
+    const { data } = await apiClient.get(
+      `/companyExpenditure/viewAllPayment?${params.toString()}`
+    );
+    return data.data || data;
+  },
+  create: async (
+    formData: FormData
+  ): Promise<CompanyExpenditure> => {
+    const { data } = await apiClient.post(
+      "/companyExpenditure/addPayment",
+      formData,
+      {
+        headers: { "Content-Type": "multipart/form-data" },
+      }
+    );
+    return data.data || data;
+  },
+  update: async (
+    formData: FormData
+  ): Promise<CompanyExpenditure> => {
+    const { data } = await apiClient.patch(
+      "/companyExpenditure/updatePaymentdetails",
+      formData,
+      {
+        headers: { "Content-Type": "multipart/form-data" },
+      }
+    );
+    return data.data || data;
+  },
+};
