@@ -141,7 +141,7 @@ export default function PaymentsPage() {
     : false;
 
   // Queries — each uses its own filters
-  const { data: companyPayments = [], isLoading: loadingCompanyPayments } =
+  const { data: companyPayments = [], isLoading: loadingCompanyPayments, isFetching: fetchingCompanyPayments } =
     useQuery({
       queryKey: ["companyPayments", companyMonthFilter, companyYearFilter],
       queryFn: () =>
@@ -149,9 +149,10 @@ export default function PaymentsPage() {
           companyMonthFilter !== "all" ? companyMonthFilter : undefined,
           companyYearFilter,
         ),
+      placeholderData: (prev) => prev,
     });
 
-  const { data: workerPayments = [], isLoading: loadingWorkerPayments } =
+  const { data: workerPayments = [], isLoading: loadingWorkerPayments, isFetching: fetchingWorkerPayments } =
     useQuery({
       queryKey: ["workerPayments", workerMonthFilter, workerYearFilter, workerPassportSearch],
       queryFn: () =>
@@ -160,15 +161,17 @@ export default function PaymentsPage() {
           workerYearFilter,
           workerPassportSearch.trim() || undefined,
         ),
+      placeholderData: (prev) => prev,
     });
 
-  const { data: expenditures = [], isLoading: loadingExpenditures } = useQuery({
+  const { data: expenditures = [], isLoading: loadingExpenditures, isFetching: fetchingExpenditures } = useQuery({
     queryKey: ["expenditures", expMonthFilter, expYearFilter],
     queryFn: () =>
       expenditureApi.getAll(
         expYearFilter,
         expMonthFilter !== "all" ? expMonthFilter : undefined,
       ),
+    placeholderData: (prev) => prev,
   });
 
   // Frontend filtering for company payments
@@ -599,7 +602,7 @@ export default function PaymentsPage() {
 
           <Card>
             <CardContent className="p-0">
-              {loadingCompanyPayments ? (
+              {loadingCompanyPayments && companyPayments.length === 0 ? (
                 <div className="p-0">
                   <div className="flex items-center gap-4 px-4 py-3 border-b border-border/50">
                     <div className="skeleton-bar h-3 w-20" />
@@ -793,7 +796,7 @@ export default function PaymentsPage() {
 
           <Card>
             <CardContent className="p-0">
-              {loadingWorkerPayments ? (
+              {loadingWorkerPayments && workerPayments.length === 0 ? (
                 <div className="p-0">
                   <div className="flex items-center gap-3 px-4 py-3 border-b border-border/50">
                     <div className="skeleton-bar h-3 w-16" />
@@ -987,7 +990,7 @@ export default function PaymentsPage() {
 
           <Card>
             <CardContent className="p-0">
-              {loadingExpenditures ? (
+              {loadingExpenditures && expenditures.length === 0 ? (
                 <div className="p-0">
                   <div className="flex items-center gap-4 px-4 py-3 border-b border-border/50">
                     <div className="skeleton-bar h-3 w-20" />
