@@ -656,9 +656,9 @@ export default function PaymentsPage() {
                         paginatedCompanyPayments.map((payment, index) => (
                           <motion.tr
                             key={payment._id}
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -20 }}
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
                             transition={{ delay: index * 0.05 }}
                             className="border-b"
                           >
@@ -856,9 +856,9 @@ export default function PaymentsPage() {
                         paginatedWorkerPayments.map((payment, index) => (
                           <motion.tr
                             key={payment._id}
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -20 }}
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
                             transition={{ delay: index * 0.05 }}
                             className="border-b"
                           >
@@ -1041,9 +1041,9 @@ export default function PaymentsPage() {
                         paginatedExpenditures.map((expense, index) => (
                           <motion.tr
                             key={expense._id}
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -20 }}
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
                             transition={{ delay: index * 0.05 }}
                             className="border-b"
                           >
