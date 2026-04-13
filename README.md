@@ -613,8 +613,7 @@ The frontend connects to the backend API. Configure the API base URL in `fronten
 | ---------------------- | ----------------------------------------------------------------------------------------- |
 | 🌐 **Live API**       | [api.tajalglobal.com](https://api.tajalglobal.com)                                        |
 | 📐 **Data Model**     | [Eraser.io Diagram](https://app.eraser.io/workspace/KY74ARo7VHCOt2pxbcS3?origin=share)   |
-| 🐙 **GitHub (Client)**| [tajalrawnaq/Backend](https://github.com/tajalrawnaq/Backend)                             |
-| 🐙 **GitHub (Dev)**   | [code2brothers/Backend_TAJ_AL_RAWNAQ](https://github.com/code2brothers/Backend_TAJ_AL_RAWNAQ) |
+| 🐙 **GitHub**| [tajalrawnaq/Backend](https://github.com/tajllc2026/Backend)                             |
 | 🐛 **Bug Reports**    | [GitHub Issues](https://github.com/tajalrawnaq/Backend/issues)                            |
 
 ---
