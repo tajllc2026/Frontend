@@ -6,8 +6,9 @@ import { AxiosError } from "axios";
 import { motion } from "motion/react";
 import { workersApi, companiesApi } from "@/lib/api";
 import { useAuth } from "@/providers/auth-provider";
-import type { Worker, PaginatedWorkerResponse } from "@/types";
+import type { Worker, Company, PaginatedWorkerResponse, PaginatedCompanyResponse } from "@/types";
 import { cn } from "@/lib/utils";
+import { extractArray, extractPagination } from "@/lib/pagination-helpers";
 import { TablePagination } from "@/components/ui/table-pagination";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -98,7 +99,7 @@ function WorkersContent() {
   const [editPicPreview, setEditPicPreview] = useState<string | null>(null);
   const editPicInputRef = useRef<HTMLInputElement>(null);
 
-  const { data: workersResponse, isLoading } = useQuery<PaginatedWorkerResponse>({
+  const { data: workersResponse, isLoading } = useQuery<PaginatedWorkerResponse | Worker[]>({
     queryKey: ["workers", searchQuery, searchType, currentPage, pageSize],
     queryFn: () => {
       const trimmed = searchQuery.trim();
@@ -113,30 +114,21 @@ function WorkersContent() {
   });
 
   // Normalise: search endpoints return Worker[], getAll returns PaginatedWorkerResponse
-  const workers: Worker[] = workersResponse
-    ? Array.isArray(workersResponse)
-      ? (workersResponse as unknown as Worker[])
-      : workersResponse.workers
-    : [];
-  const pagination = workersResponse && !Array.isArray(workersResponse)
-    ? workersResponse.pagination
-    : null;
+  const workers: Worker[] = extractArray<Worker>(workersResponse);
+  const pagination = extractPagination(workersResponse);
 
   // Always fetch all workers (unfiltered) for stats — page 1 with a large limit
   const { data: allWorkersResponse } = useQuery<PaginatedWorkerResponse>({
     queryKey: ["allWorkers"],
     queryFn: () => workersApi.getAll(1, 10000),
   });
-  const allWorkers: Worker[] = allWorkersResponse
-    ? Array.isArray(allWorkersResponse)
-      ? (allWorkersResponse as unknown as Worker[])
-      : allWorkersResponse.workers
-    : [];
+  const allWorkers: Worker[] = extractArray<Worker>(allWorkersResponse);
 
-  const { data: companies = [] } = useQuery({
+  const { data: companiesResponse } = useQuery<PaginatedCompanyResponse>({
     queryKey: ["companies"],
-    queryFn: companiesApi.getAll,
+    queryFn: () => companiesApi.getAll(1, 10000),
   });
+  const companies: Company[] = extractArray<Company>(companiesResponse);
 
   const updateWorkerMutation = useMutation({
     mutationFn: workersApi.update,

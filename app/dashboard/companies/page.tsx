@@ -7,9 +7,9 @@ import { AxiosError } from "axios";
 import { motion } from "motion/react";
 import { companiesApi } from "@/lib/api";
 import { useAuth } from "@/providers/auth-provider";
-import type { Company } from "@/types";
+import type { Company, PaginatedCompanyResponse } from "@/types";
 import { cn } from "@/lib/utils";
-import { usePagination } from "@/hooks/use-pagination";
+import { extractArray, extractPagination } from "@/lib/pagination-helpers";
 import { TablePagination } from "@/components/ui/table-pagination";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -63,6 +63,10 @@ function CompaniesContent() {
   const [editForm, setEditForm] = useState<Partial<Company>>({});
   const [addForm, setAddForm] = useState<Record<string, string>>({});
 
+  // Server-side pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(15);
+
   // Logo file state for add form
   const [addLogoFile, setAddLogoFile] = useState<File | null>(null);
   const [addLogoPreview, setAddLogoPreview] = useState<string | null>(null);
@@ -73,10 +77,15 @@ function CompaniesContent() {
   const [editLogoPreview, setEditLogoPreview] = useState<string | null>(null);
   const editLogoInputRef = useRef<HTMLInputElement>(null);
 
-  const { data: companies = [], isLoading } = useQuery({
-    queryKey: ["companies"],
-    queryFn: companiesApi.getAll,
+  const { data: companiesResponse, isLoading } = useQuery<PaginatedCompanyResponse>({
+    queryKey: ["companies", currentPage, pageSize],
+    queryFn: () => companiesApi.getAll(currentPage, pageSize),
+    placeholderData: (prev) => prev,
   });
+
+  // Normalise response
+  const companies: Company[] = extractArray<Company>(companiesResponse);
+  const pagination = extractPagination(companiesResponse);
 
   const updateCompanyMutation = useMutation({
     mutationFn: companiesApi.update,
@@ -132,20 +141,19 @@ function CompaniesContent() {
     });
   }, [companies, searchQuery]);
 
-  const {
-    currentPage: companiesPage,
-    pageSize: companiesPageSize,
-    totalItems: companiesTotalItems,
-    paginatedItems: paginatedCompanies,
-    handlePageChange: handleCompaniesPageChange,
-    handlePageSizeChange: handleCompaniesPageSizeChange,
-    resetPage: resetCompaniesPage,
-  } = usePagination(filteredCompanies);
+  // Compute total items for the pagination bar
+  const totalItems = pagination ? pagination.totalRecords : filteredCompanies.length;
 
-  // Reset page when search changes
+  // Reset to page 1 when search changes
   useEffect(() => {
-    resetCompaniesPage();
-  }, [searchQuery, resetCompaniesPage]);
+    setCurrentPage(1);
+  }, [searchQuery]);
+
+  const handlePageChange = (page: number) => setCurrentPage(page);
+  const handlePageSizeChange = (size: number) => {
+    setPageSize(size);
+    setCurrentPage(1);
+  };
 
   const handleViewCompany = (company: Company) => {
     setSelectedCompany(company);
@@ -386,7 +394,7 @@ function CompaniesContent() {
                         </TableCell>
                       </TableRow>
                     ) : (
-                      paginatedCompanies.map((company) => (
+                      filteredCompanies.map((company) => (
                         <TableRow key={company._id}>
                           <TableCell className="font-medium">
                             <div className="flex items-center gap-3">
@@ -436,11 +444,11 @@ function CompaniesContent() {
                 </Table>
               </div>
               <TablePagination
-                currentPage={companiesPage}
-                totalItems={companiesTotalItems}
-                pageSize={companiesPageSize}
-                onPageChange={handleCompaniesPageChange}
-                onPageSizeChange={handleCompaniesPageSizeChange}
+                currentPage={currentPage}
+                totalItems={totalItems}
+                pageSize={pageSize}
+                onPageChange={handlePageChange}
+                onPageSizeChange={handlePageSizeChange}
               />
             </CardContent>
           </Card>

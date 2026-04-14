@@ -5,7 +5,9 @@ import { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { dashboardApi, workersApi, companiesApi, companyPaymentsApi } from "@/lib/api";
+import { extractArray } from "@/lib/pagination-helpers";
 import { useAuth } from "@/providers/auth-provider";
+import type { Worker, Company, PaginatedWorkerResponse, PaginatedCompanyResponse, PaginatedCompanyPaymentResponse, CompanyPayment } from "@/types";
 import {
   Users,
   Building2,
@@ -55,28 +57,31 @@ export default function DashboardPage() {
     enabled: canAccess("COMPANY_OVERVIEW"),
   });
 
-  const { data: workers } = useQuery({
+  const { data: workersResponse } = useQuery<PaginatedWorkerResponse>({
     queryKey: ["workers"],
-    queryFn: () => workersApi.getAll(),
+    queryFn: () => workersApi.getAll(1, 10000),
     enabled: canAccess("MANAGE_WORKERS"),
   });
+  const workers: Worker[] = extractArray<Worker>(workersResponse);
 
-  const { data: companyPayments } = useQuery({
+  const { data: companyPaymentsResponse } = useQuery<PaginatedCompanyPaymentResponse>({
     queryKey: ["company-payments-recent", yearFilter],
-    queryFn: () => companyPaymentsApi.getAll(undefined, yearFilter),
+    queryFn: () => companyPaymentsApi.getAll(undefined, yearFilter, 1, 10000),
     enabled: canAccess("MANAGE_PAYMENTS"),
   });
+  const companyPayments: CompanyPayment[] = extractArray<CompanyPayment>(companyPaymentsResponse);
 
-  const { data: companies } = useQuery({
+  const { data: companiesResponse } = useQuery<PaginatedCompanyResponse>({
     queryKey: ["companies"],
-    queryFn: companiesApi.getAll,
+    queryFn: () => companiesApi.getAll(1, 10000),
     enabled: canAccess("MANAGE_COMPANY"),
   });
+  const companies: Company[] = extractArray<Company>(companiesResponse);
 
   // Calculate stats from data
-  const totalWorkers = workers?.length || 0;
-  const activeWorkers = workers?.filter((w) => w.is_Active).length || 0;
-  const totalCompanies = companies?.length || 0;
+  const totalWorkers = workers.length;
+  const activeWorkers = workers.filter((w) => w.is_Active).length;
+  const totalCompanies = companies.length;
 
   const { totalRevenue, totalWorkerExpense, totalInternalExpense, profitLoss, monthlyData } = useMemo(() => {
     let rev = 0;
@@ -129,15 +134,15 @@ export default function DashboardPage() {
 
   // Worker specialization distribution
   const categoryData = [
-    { name: "HVAC Systems", value: workers?.filter((w) => w.category === "HVAC Systems").length || 0, color: "#1e40af" },
-    { name: "Electromechanical", value: workers?.filter((w) => w.category === "Electromechanical").length || 0, color: "#b8860b" },
-    { name: "Plumbing & Sanitary", value: workers?.filter((w) => w.category === "Plumbing & Sanitary").length || 0, color: "#0e7490" },
-    { name: "Floor & Wall Tiling", value: workers?.filter((w) => w.category === "Floor & Wall Tiling").length || 0, color: "#7c3aed" },
-    { name: "Carpentry & Wood Flooring", value: workers?.filter((w) => w.category === "Carpentry & Wood Flooring").length || 0, color: "#a16207" },
-    { name: "Engraving & Ornamentation", value: workers?.filter((w) => w.category === "Engraving & Ornamentation").length || 0, color: "#be185d" },
-    { name: "False Ceiling & Partitions", value: workers?.filter((w) => w.category === "False Ceiling & Partitions").length || 0, color: "#059669" },
-    { name: "Sanitary & Pipes Repairing", value: workers?.filter((w) => w.category === "Sanitary & Pipes Repairing").length || 0, color: "#dc2626" },
-    { name: "Plaster Works", value: workers?.filter((w) => w.category === "Plaster Works").length || 0, color: "#6366f1" },
+    { name: "HVAC Systems", value: workers.filter((w) => w.category === "HVAC Systems").length, color: "#1e40af" },
+    { name: "Electromechanical", value: workers.filter((w) => w.category === "Electromechanical").length, color: "#b8860b" },
+    { name: "Plumbing & Sanitary", value: workers.filter((w) => w.category === "Plumbing & Sanitary").length, color: "#0e7490" },
+    { name: "Floor & Wall Tiling", value: workers.filter((w) => w.category === "Floor & Wall Tiling").length, color: "#7c3aed" },
+    { name: "Carpentry & Wood Flooring", value: workers.filter((w) => w.category === "Carpentry & Wood Flooring").length, color: "#a16207" },
+    { name: "Engraving & Ornamentation", value: workers.filter((w) => w.category === "Engraving & Ornamentation").length, color: "#be185d" },
+    { name: "False Ceiling & Partitions", value: workers.filter((w) => w.category === "False Ceiling & Partitions").length, color: "#059669" },
+    { name: "Sanitary & Pipes Repairing", value: workers.filter((w) => w.category === "Sanitary & Pipes Repairing").length, color: "#dc2626" },
+    { name: "Plaster Works", value: workers.filter((w) => w.category === "Plaster Works").length, color: "#6366f1" },
   ].filter((item) => item.value > 0);
 
   const statCards = [
@@ -179,11 +184,11 @@ export default function DashboardPage() {
     },
   ];
 
-  const recentWorkers = workers?.slice(0, 6) || [];
+  const recentWorkers = workers.slice(0, 6);
 
   // Get the 6 most recent company payments (sorted by createdAt descending)
   const recentCompanyPayments = useMemo(() => {
-    if (!companyPayments) return [];
+    if (!companyPayments.length) return [];
     return [...companyPayments]
       .slice(0, 6);
   }, [companyPayments]);

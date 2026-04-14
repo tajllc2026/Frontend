@@ -5,7 +5,8 @@ import { useParams, useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "motion/react";
 import { companiesApi } from "@/lib/api";
-import type { CompanyDocument } from "@/types";
+import { extractArray } from "@/lib/pagination-helpers";
+import type { CompanyDocument, Company, PaginatedCompanyResponse } from "@/types";
 import { UploadProgressBar } from "@/components/ui/upload-progress-bar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -128,10 +129,11 @@ function CompanyDocumentsContent() {
   const uploadCompleteTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   // Fetch all companies and find the current one
-  const { data: companies = [], isLoading } = useQuery({
+  const { data: companiesResponse, isLoading } = useQuery<PaginatedCompanyResponse>({
     queryKey: ["companies"],
-    queryFn: companiesApi.getAll,
+    queryFn: () => companiesApi.getAll(1, 10000),
   });
+  const companies: Company[] = extractArray<Company>(companiesResponse);
 
   const company = companies.find((c) => c._id === companyId);
 

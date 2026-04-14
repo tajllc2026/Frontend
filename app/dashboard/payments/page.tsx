@@ -5,8 +5,8 @@ import { toast } from "sonner";
 import { useState, useEffect, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "motion/react";
-import { usePagination } from "@/hooks/use-pagination";
 import { TablePagination } from "@/components/ui/table-pagination";
+import { extractArray, extractPagination } from "@/lib/pagination-helpers";
 import {
   DollarSign,
   Plus,
@@ -68,6 +68,11 @@ import type {
   CompanyExpenditure,
   Worker,
   Company,
+  PaginatedCompanyPaymentResponse,
+  PaginatedWorkerPaymentResponse,
+  PaginatedExpenditureResponse,
+  PaginatedWorkerResponse,
+  PaginatedCompanyResponse,
 } from "@/types";
 
 type PaymentMode = "Cheque" | "Bank Transfer" | "Cash" | "UPI";
@@ -107,6 +112,14 @@ export default function PaymentsPage() {
   const [expYearFilter, setExpYearFilter] = useState<string>(new Date().getFullYear().toString());
   const [expSearch, setExpSearch] = useState("");
 
+  // Server-side pagination state for all 3 tables
+  const [companyPayPage, setCompanyPayPage] = useState(1);
+  const [companyPayPageSize, setCompanyPayPageSize] = useState(15);
+  const [workerPayPage, setWorkerPayPage] = useState(1);
+  const [workerPayPageSize, setWorkerPayPageSize] = useState(15);
+  const [expPage, setExpPage] = useState(1);
+  const [expPageSize, setExpPageSize] = useState(15);
+
   // Company Payments State
   const [showCompanyPaymentDialog, setShowCompanyPaymentDialog] =
     useState(false);
@@ -140,39 +153,57 @@ export default function PaymentsPage() {
     ? hasPermission(user, "MANAGE_PAYMENTS")
     : false;
 
-  // Queries — each uses its own filters
-  const { data: companyPayments = [], isLoading: loadingCompanyPayments, isFetching: fetchingCompanyPayments } =
-    useQuery({
-      queryKey: ["companyPayments", companyMonthFilter, companyYearFilter],
+  // Queries — each uses its own filters + server-side pagination
+  const { data: companyPaymentsResponse, isLoading: loadingCompanyPayments, isFetching: fetchingCompanyPayments } =
+    useQuery<PaginatedCompanyPaymentResponse>({
+      queryKey: ["companyPayments", companyMonthFilter, companyYearFilter, companyPayPage, companyPayPageSize],
       queryFn: () =>
         companyPaymentsApi.getAll(
           companyMonthFilter !== "all" ? companyMonthFilter : undefined,
           companyYearFilter,
+          companyPayPage,
+          companyPayPageSize,
         ),
       placeholderData: (prev) => prev,
     });
 
-  const { data: workerPayments = [], isLoading: loadingWorkerPayments, isFetching: fetchingWorkerPayments } =
-    useQuery({
-      queryKey: ["workerPayments", workerMonthFilter, workerYearFilter, workerPassportSearch],
+  // Normalise company payments
+  const companyPayments: CompanyPaymentToOwner[] = extractArray<CompanyPaymentToOwner>(companyPaymentsResponse);
+  const companyPayPagination = extractPagination(companyPaymentsResponse);
+
+  const { data: workerPaymentsResponse, isLoading: loadingWorkerPayments, isFetching: fetchingWorkerPayments } =
+    useQuery<PaginatedWorkerPaymentResponse>({
+      queryKey: ["workerPayments", workerMonthFilter, workerYearFilter, workerPassportSearch, workerPayPage, workerPayPageSize],
       queryFn: () =>
         workerPaymentsApi.getAll(
           workerMonthFilter !== "all" ? workerMonthFilter : undefined,
           workerYearFilter,
           workerPassportSearch.trim() || undefined,
+          workerPayPage,
+          workerPayPageSize,
         ),
       placeholderData: (prev) => prev,
     });
 
-  const { data: expenditures = [], isLoading: loadingExpenditures, isFetching: fetchingExpenditures } = useQuery({
-    queryKey: ["expenditures", expMonthFilter, expYearFilter],
+  // Normalise worker payments
+  const workerPayments: OwnerPaymentToWorker[] = extractArray<OwnerPaymentToWorker>(workerPaymentsResponse);
+  const workerPayPagination = extractPagination(workerPaymentsResponse);
+
+  const { data: expendituresResponse, isLoading: loadingExpenditures, isFetching: fetchingExpenditures } = useQuery<PaginatedExpenditureResponse>({
+    queryKey: ["expenditures", expMonthFilter, expYearFilter, expPage, expPageSize],
     queryFn: () =>
       expenditureApi.getAll(
         expYearFilter,
         expMonthFilter !== "all" ? expMonthFilter : undefined,
+        expPage,
+        expPageSize,
       ),
     placeholderData: (prev) => prev,
   });
+
+  // Normalise expenditures
+  const expenditures: CompanyExpenditure[] = extractArray<CompanyExpenditure>(expendituresResponse);
+  const expPagination = extractPagination(expendituresResponse);
 
   // Frontend filtering for company payments
   const filteredCompanyPayments = useMemo(() => {
@@ -196,59 +227,35 @@ export default function PaymentsPage() {
     );
   }, [expenditures, expSearch]);
 
-  // Pagination hooks for all 3 tables
-  const {
-    currentPage: companyPayPage,
-    pageSize: companyPayPageSize,
-    totalItems: companyPayTotalItems,
-    paginatedItems: paginatedCompanyPayments,
-    handlePageChange: handleCompanyPayPageChange,
-    handlePageSizeChange: handleCompanyPayPageSizeChange,
-    resetPage: resetCompanyPayPage,
-  } = usePagination(filteredCompanyPayments);
-
-  const {
-    currentPage: workerPayPage,
-    pageSize: workerPayPageSize,
-    totalItems: workerPayTotalItems,
-    paginatedItems: paginatedWorkerPayments,
-    handlePageChange: handleWorkerPayPageChange,
-    handlePageSizeChange: handleWorkerPayPageSizeChange,
-    resetPage: resetWorkerPayPage,
-  } = usePagination(workerPayments);
-
-  const {
-    currentPage: expPage,
-    pageSize: expPageSize,
-    totalItems: expTotalItems,
-    paginatedItems: paginatedExpenditures,
-    handlePageChange: handleExpPageChange,
-    handlePageSizeChange: handleExpPageSizeChange,
-    resetPage: resetExpPage,
-  } = usePagination(filteredExpenditures);
+  // Pagination totals
+  const companyPayTotalItems = companyPayPagination ? companyPayPagination.totalRecords : filteredCompanyPayments.length;
+  const workerPayTotalItems = workerPayPagination ? workerPayPagination.totalRecords : workerPayments.length;
+  const expTotalItems = expPagination ? expPagination.totalRecords : filteredExpenditures.length;
 
   // Reset pages when filters change
   useEffect(() => {
-    resetCompanyPayPage();
-  }, [companyMonthFilter, companyYearFilter, companySearch, resetCompanyPayPage]);
+    setCompanyPayPage(1);
+  }, [companyMonthFilter, companyYearFilter, companySearch]);
 
   useEffect(() => {
-    resetWorkerPayPage();
-  }, [workerMonthFilter, workerYearFilter, workerPassportSearch, resetWorkerPayPage]);
+    setWorkerPayPage(1);
+  }, [workerMonthFilter, workerYearFilter, workerPassportSearch]);
 
   useEffect(() => {
-    resetExpPage();
-  }, [expMonthFilter, expYearFilter, expSearch, resetExpPage]);
+    setExpPage(1);
+  }, [expMonthFilter, expYearFilter, expSearch]);
 
-  const { data: workers = [] } = useQuery({
+  const { data: workersResponse } = useQuery<PaginatedWorkerResponse>({
     queryKey: ["workers"],
-    queryFn: () => workersApi.getAll(),
+    queryFn: () => workersApi.getAll(1, 10000),
   });
+  const workers: Worker[] = extractArray<Worker>(workersResponse);
 
-  const { data: companies = [] } = useQuery({
+  const { data: companiesResponse } = useQuery<PaginatedCompanyResponse>({
     queryKey: ["companies"],
-    queryFn: companiesApi.getAll,
+    queryFn: () => companiesApi.getAll(1, 10000),
   });
+  const companies: Company[] = extractArray<Company>(companiesResponse);
 
   // Mutations
   const createCompanyPaymentMutation = useMutation({
@@ -400,15 +407,15 @@ export default function PaymentsPage() {
   };
 
   // Calculate totals
-  const totalCompanyPayments = companyPayments.reduce(
+  const totalCompanyPayments = (companyPayments || []).reduce(
     (sum, p) => sum + (p.amount || 0),
     0
   );
-  const totalWorkerPayments = workerPayments.reduce(
+  const totalWorkerPayments = (workerPayments || []).reduce(
     (sum, p) => sum + (p.hourRateToWorker || 0) * (p.totalHours || 0),
     0
   );
-  const totalExpenditures = expenditures.reduce(
+  const totalExpenditures = (expenditures || []).reduce(
     (sum, e) => sum + (e.amount || 0),
     0
   );
@@ -653,7 +660,7 @@ export default function PaymentsPage() {
                           </TableCell>
                         </TableRow>
                       ) : (
-                        paginatedCompanyPayments.map((payment, index) => (
+                        filteredCompanyPayments.map((payment, index) => (
                           <motion.tr
                             key={payment._id}
                             initial={{ opacity: 0 }}
@@ -727,8 +734,8 @@ export default function PaymentsPage() {
                 currentPage={companyPayPage}
                 totalItems={companyPayTotalItems}
                 pageSize={companyPayPageSize}
-                onPageChange={handleCompanyPayPageChange}
-                onPageSizeChange={handleCompanyPayPageSizeChange}
+                onPageChange={(page) => setCompanyPayPage(page)}
+                onPageSizeChange={(size) => { setCompanyPayPageSize(size); setCompanyPayPage(1); }}
               />
             </CardContent>
           </Card>
@@ -853,7 +860,7 @@ export default function PaymentsPage() {
                           </TableCell>
                         </TableRow>
                       ) : (
-                        paginatedWorkerPayments.map((payment, index) => (
+                        workerPayments.map((payment, index) => (
                           <motion.tr
                             key={payment._id}
                             initial={{ opacity: 0 }}
@@ -923,8 +930,8 @@ export default function PaymentsPage() {
                 currentPage={workerPayPage}
                 totalItems={workerPayTotalItems}
                 pageSize={workerPayPageSize}
-                onPageChange={handleWorkerPayPageChange}
-                onPageSizeChange={handleWorkerPayPageSizeChange}
+                onPageChange={(page) => setWorkerPayPage(page)}
+                onPageSizeChange={(size) => { setWorkerPayPageSize(size); setWorkerPayPage(1); }}
               />
             </CardContent>
           </Card>
@@ -1038,7 +1045,7 @@ export default function PaymentsPage() {
                           </TableCell>
                         </TableRow>
                       ) : (
-                        paginatedExpenditures.map((expense, index) => (
+                        filteredExpenditures.map((expense, index) => (
                           <motion.tr
                             key={expense._id}
                             initial={{ opacity: 0 }}
@@ -1099,8 +1106,8 @@ export default function PaymentsPage() {
                 currentPage={expPage}
                 totalItems={expTotalItems}
                 pageSize={expPageSize}
-                onPageChange={handleExpPageChange}
-                onPageSizeChange={handleExpPageSizeChange}
+                onPageChange={(page) => setExpPage(page)}
+                onPageSizeChange={(size) => { setExpPageSize(size); setExpPage(1); }}
               />
             </CardContent>
           </Card>

@@ -2,6 +2,11 @@ import apiClient from "./axios";
 import type {
   Worker,
   PaginatedWorkerResponse,
+  PaginatedEmployeeResponse,
+  PaginatedCompanyResponse,
+  PaginatedCompanyPaymentResponse,
+  PaginatedWorkerPaymentResponse,
+  PaginatedExpenditureResponse,
   Employee,
   Company,
   CompanyPayment,
@@ -105,8 +110,11 @@ export const workersApi = {
 
 // Employees API
 export const employeesApi = {
-  getAll: async (): Promise<Employee[]> => {
-    const { data } = await apiClient.get("/employee/viewAllEmployee");
+  getAll: async (page = 1, limit = 15): Promise<PaginatedEmployeeResponse> => {
+    const params = new URLSearchParams();
+    params.append("page", String(page));
+    params.append("limit", String(limit));
+    const { data } = await apiClient.get(`/employee/viewAllEmployee?${params.toString()}`);
     return data.data || data;
   },
   create: async (formData: FormData): Promise<Employee> => {
@@ -133,8 +141,11 @@ export const employeesApi = {
 
 // Companies API
 export const companiesApi = {
-  getAll: async (): Promise<Company[]> => {
-    const { data } = await apiClient.get("/company/viewAllCompany");
+  getAll: async (page = 1, limit = 15): Promise<PaginatedCompanyResponse> => {
+    const params = new URLSearchParams();
+    params.append("page", String(page));
+    params.append("limit", String(limit));
+    const { data } = await apiClient.get(`/company/viewAllCompany?${params.toString()}`);
     return data.data || data;
   },
   getAllWorkersWithNameId: async (): Promise<WorkerOption[]> => {
@@ -197,13 +208,17 @@ export const companiesApi = {
 export const companyPaymentsApi = {
   getAll: async (
     month?: string,
-    year?: string
-  ): Promise<CompanyPayment[]> => {
+    year?: string,
+    page = 1,
+    limit = 15
+  ): Promise<PaginatedCompanyPaymentResponse> => {
     const params = new URLSearchParams();
     if (month) params.append("month", month.toLowerCase());
     if (year) params.append("year", year);
+    params.append("page", String(page));
+    params.append("limit", String(limit));
     const { data } = await apiClient.get(
-      `/companyPaymentToOwner_Monthly/viewAllPayment${params.toString() ? `?${params.toString()}` : ""}`
+      `/companyPaymentToOwner_Monthly/viewAllPayment?${params.toString()}`
     );
     return data.data || data;
   },
@@ -233,13 +248,15 @@ export const companyPaymentsApi = {
 
 // Worker Payment API (Owner Payment to Worker Monthly)
 export const workerPaymentsApi = {
-  getAll: async (month?: string, year?: string, passportNumber?: string): Promise<WorkerPayment[]> => {
+  getAll: async (month?: string, year?: string, passportNumber?: string, page = 1, limit = 15): Promise<PaginatedWorkerPaymentResponse> => {
     const params = new URLSearchParams();
     if (month) params.append("month", month.toLowerCase());
     if (year) params.append("year", year);
     if (passportNumber) params.append("passportNumber", passportNumber);
+    params.append("page", String(page));
+    params.append("limit", String(limit));
     const { data } = await apiClient.get(
-      `/ownerPaymentToWorker_Monthly/viewAllPayment${params.toString() ? `?${params.toString()}` : ""}`
+      `/ownerPaymentToWorker_Monthly/viewAllPayment?${params.toString()}`
     );
     return data.data || data;
   },
@@ -271,11 +288,15 @@ export const workerPaymentsApi = {
 export const expenditureApi = {
   getAll: async (
     year: string,
-    month?: string
-  ): Promise<CompanyExpenditure[]> => {
+    month?: string,
+    page = 1,
+    limit = 15
+  ): Promise<PaginatedExpenditureResponse> => {
     const params = new URLSearchParams();
     params.append("year", year);
     if (month) params.append("month", month);
+    params.append("page", String(page));
+    params.append("limit", String(limit));
     const { data } = await apiClient.get(
       `/companyExpenditure/viewAllPayment?${params.toString()}`
     );

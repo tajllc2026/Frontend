@@ -90,8 +90,40 @@ export interface PaginationInfo {
   hasPrevPage: boolean;
 }
 
+// Generic paginated response — the backend wraps each entity under its own key
+export interface PaginatedResponse<T> {
+  data: T[];
+  pagination: PaginationInfo;
+}
+
+// Entity-specific paginated responses (matching backend key names)
 export interface PaginatedWorkerResponse {
   workers: Worker[];
+  pagination: PaginationInfo;
+}
+
+export interface PaginatedEmployeeResponse {
+  employees: Employee[];
+  pagination: PaginationInfo;
+}
+
+export interface PaginatedCompanyResponse {
+  companies: Company[];
+  pagination: PaginationInfo;
+}
+
+export interface PaginatedCompanyPaymentResponse {
+  payments: CompanyPayment[];
+  pagination: PaginationInfo;
+}
+
+export interface PaginatedWorkerPaymentResponse {
+  payments: WorkerPayment[];
+  pagination: PaginationInfo;
+}
+
+export interface PaginatedExpenditureResponse {
+  payments: CompanyExpenditure[];
   pagination: PaginationInfo;
 }
 

@@ -6,9 +6,9 @@ import { AxiosError } from "axios";
 import { motion } from "motion/react";
 import { employeesApi } from "@/lib/api";
 import { useAuth } from "@/providers/auth-provider";
-import type { Employee, Permission } from "@/types";
+import type { Employee, Permission, PaginatedEmployeeResponse } from "@/types";
 import { cn } from "@/lib/utils";
-import { usePagination } from "@/hooks/use-pagination";
+import { extractArray, extractPagination } from "@/lib/pagination-helpers";
 import { TablePagination } from "@/components/ui/table-pagination";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -79,6 +79,10 @@ function EmployeesContent() {
   const [roleFilter, setRoleFilter] = useState<string>("all");
   const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
   const [isViewOpen, setIsViewOpen] = useState(false);
+
+  // Server-side pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(15);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [editForm, setEditForm] = useState<Partial<Employee>>({});
   const [addForm, setAddForm] = useState<Record<string, string | boolean | string[]>>({
@@ -96,10 +100,15 @@ function EmployeesContent() {
   const [editPicPreview, setEditPicPreview] = useState<string | null>(null);
   const editPicInputRef = useRef<HTMLInputElement>(null);
 
-  const { data: employees = [], isLoading } = useQuery({
-    queryKey: ["employees"],
-    queryFn: employeesApi.getAll,
+  const { data: employeesResponse, isLoading } = useQuery<PaginatedEmployeeResponse>({
+    queryKey: ["employees", currentPage, pageSize],
+    queryFn: () => employeesApi.getAll(currentPage, pageSize),
+    placeholderData: (prev) => prev,
   });
+
+  // Normalise response
+  const employees: Employee[] = extractArray<Employee>(employeesResponse);
+  const pagination = extractPagination(employeesResponse);
 
   const updateEmployeeMutation = useMutation({
     mutationFn: employeesApi.update,
@@ -151,20 +160,19 @@ function EmployeesContent() {
     });
   }, [employees, searchQuery, roleFilter]);
 
-  const {
-    currentPage: employeesPage,
-    pageSize: employeesPageSize,
-    totalItems: employeesTotalItems,
-    paginatedItems: paginatedEmployees,
-    handlePageChange: handleEmployeesPageChange,
-    handlePageSizeChange: handleEmployeesPageSizeChange,
-    resetPage: resetEmployeesPage,
-  } = usePagination(filteredEmployees);
+  // Compute total items for the pagination bar
+  const totalItems = pagination ? pagination.totalRecords : filteredEmployees.length;
 
-  // Reset page when filters change
+  // Reset to page 1 when filters change
   useEffect(() => {
-    resetEmployeesPage();
-  }, [searchQuery, roleFilter, resetEmployeesPage]);
+    setCurrentPage(1);
+  }, [searchQuery, roleFilter]);
+
+  const handlePageChange = (page: number) => setCurrentPage(page);
+  const handlePageSizeChange = (size: number) => {
+    setPageSize(size);
+    setCurrentPage(1);
+  };
 
   const stats = {
     total: employees.length,
@@ -539,7 +547,7 @@ function EmployeesContent() {
                         </TableCell>
                       </TableRow>
                     ) : (
-                      paginatedEmployees.map((employee) => {
+                      filteredEmployees.map((employee) => {
                         const roleConfig = ROLE_CONFIG[employee.role as keyof typeof ROLE_CONFIG] || ROLE_CONFIG.EMPLOYEE;
                         const RoleIcon = roleConfig.icon;
                         return (
@@ -603,11 +611,11 @@ function EmployeesContent() {
                 </Table>
               </div>
               <TablePagination
-                currentPage={employeesPage}
-                totalItems={employeesTotalItems}
-                pageSize={employeesPageSize}
-                onPageChange={handleEmployeesPageChange}
-                onPageSizeChange={handleEmployeesPageSizeChange}
+                currentPage={currentPage}
+                totalItems={totalItems}
+                pageSize={pageSize}
+                onPageChange={handlePageChange}
+                onPageSizeChange={handlePageSizeChange}
               />
             </CardContent>
           </Card>
