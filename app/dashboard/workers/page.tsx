@@ -6,9 +6,8 @@ import { AxiosError } from "axios";
 import { motion } from "motion/react";
 import { workersApi, companiesApi } from "@/lib/api";
 import { useAuth } from "@/providers/auth-provider";
-import type { Worker } from "@/types";
+import type { Worker, PaginatedWorkerResponse } from "@/types";
 import { cn } from "@/lib/utils";
-import { usePagination } from "@/hooks/use-pagination";
 import { TablePagination } from "@/components/ui/table-pagination";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -74,6 +73,10 @@ function WorkersContent() {
   const [parentCompanyFilter, setParentCompanyFilter] = useState<string>("all");
   const [selectedWorker, setSelectedWorker] = useState<Worker | null>(null);
   const [isViewOpen, setIsViewOpen] = useState(false);
+
+  // Server-side pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(15);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [editForm, setEditForm] = useState<Partial<Worker>>({});
   const [addForm, setAddForm] = useState<Record<string, string | number | boolean | string[]>>({
@@ -95,11 +98,11 @@ function WorkersContent() {
   const [editPicPreview, setEditPicPreview] = useState<string | null>(null);
   const editPicInputRef = useRef<HTMLInputElement>(null);
 
-  const { data: workers = [], isLoading } = useQuery({
-    queryKey: ["workers", searchQuery, searchType],
+  const { data: workersResponse, isLoading } = useQuery<PaginatedWorkerResponse>({
+    queryKey: ["workers", searchQuery, searchType, currentPage, pageSize],
     queryFn: () => {
       const trimmed = searchQuery.trim();
-      if (!trimmed) return workersApi.getAll();
+      if (!trimmed) return workersApi.getAll(currentPage, pageSize);
       if (searchType === "passport") {
         return workersApi.searchByPassport(trimmed);
       } else {
@@ -109,11 +112,26 @@ function WorkersContent() {
     placeholderData: (prev) => prev,
   });
 
-  // Always fetch all workers (unfiltered) for stats
-  const { data: allWorkers = [] } = useQuery({
+  // Normalise: search endpoints return Worker[], getAll returns PaginatedWorkerResponse
+  const workers: Worker[] = workersResponse
+    ? Array.isArray(workersResponse)
+      ? (workersResponse as unknown as Worker[])
+      : workersResponse.workers
+    : [];
+  const pagination = workersResponse && !Array.isArray(workersResponse)
+    ? workersResponse.pagination
+    : null;
+
+  // Always fetch all workers (unfiltered) for stats — page 1 with a large limit
+  const { data: allWorkersResponse } = useQuery<PaginatedWorkerResponse>({
     queryKey: ["allWorkers"],
-    queryFn: () => workersApi.getAll(),
+    queryFn: () => workersApi.getAll(1, 10000),
   });
+  const allWorkers: Worker[] = allWorkersResponse
+    ? Array.isArray(allWorkersResponse)
+      ? (allWorkersResponse as unknown as Worker[])
+      : allWorkersResponse.workers
+    : [];
 
   const { data: companies = [] } = useQuery({
     queryKey: ["companies"],
@@ -174,20 +192,19 @@ function WorkersContent() {
     });
   }, [workers, statusFilter, categoryFilter, parentCompanyFilter]);
 
-  const {
-    currentPage: workersPage,
-    pageSize: workersPageSize,
-    totalItems: workersTotalItems,
-    paginatedItems: paginatedWorkers,
-    handlePageChange: handleWorkersPageChange,
-    handlePageSizeChange: handleWorkersPageSizeChange,
-    resetPage: resetWorkersPage,
-  } = usePagination(filteredWorkers);
+  // Compute total items for the pagination bar
+  const totalItems = pagination ? pagination.totalRecords : filteredWorkers.length;
 
-  // Reset page when filters change
+  // Reset to page 1 when filters or search change
   useEffect(() => {
-    resetWorkersPage();
-  }, [searchQuery, statusFilter, categoryFilter, parentCompanyFilter, resetWorkersPage]);
+    setCurrentPage(1);
+  }, [searchQuery, statusFilter, categoryFilter, parentCompanyFilter]);
+
+  const handlePageChange = (page: number) => setCurrentPage(page);
+  const handlePageSizeChange = (size: number) => {
+    setPageSize(size);
+    setCurrentPage(1);
+  };
 
   const stats = {
     total: allWorkers.length,
@@ -645,7 +662,7 @@ function WorkersContent() {
                         </TableCell>
                       </TableRow>
                     ) : (
-                      paginatedWorkers.map((worker) => {
+                      filteredWorkers.map((worker) => {
                         const visaStatus = getVisaExpiryStatus(worker.visaExpiry);
                         return (
                           <TableRow
@@ -720,11 +737,11 @@ function WorkersContent() {
                 </Table>
               </div>
               <TablePagination
-                currentPage={workersPage}
-                totalItems={workersTotalItems}
-                pageSize={workersPageSize}
-                onPageChange={handleWorkersPageChange}
-                onPageSizeChange={handleWorkersPageSizeChange}
+                currentPage={currentPage}
+                totalItems={totalItems}
+                pageSize={pageSize}
+                onPageChange={handlePageChange}
+                onPageSizeChange={handlePageSizeChange}
               />
             </CardContent>
           </Card>

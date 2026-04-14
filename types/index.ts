@@ -81,6 +81,20 @@ export interface Worker {
   updatedAt?: string;
 }
 
+// Pagination
+export interface PaginationInfo {
+  currentPage: number;
+  totalPages: number;
+  totalRecords: number;
+  hasNextPage: boolean;
+  hasPrevPage: boolean;
+}
+
+export interface PaginatedWorkerResponse {
+  workers: Worker[];
+  pagination: PaginationInfo;
+}
+
 export interface WorkerFormData {
   visaNumber: string;
   name: string;

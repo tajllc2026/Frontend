@@ -1,6 +1,7 @@
 import apiClient from "./axios";
 import type {
   Worker,
+  PaginatedWorkerResponse,
   Employee,
   Company,
   CompanyPayment,
@@ -57,11 +58,11 @@ export const dashboardApi = {
 
 // Workers API
 export const workersApi = {
-  getAll: async (passportNumber?: string, name?: string): Promise<Worker[]> => {
+  getAll: async (page = 1, limit = 15): Promise<PaginatedWorkerResponse> => {
     const params = new URLSearchParams();
-    if (passportNumber) params.append("passportNumber", passportNumber);
-    if (name) params.append("name", name);
-    const url = `/worker/viewAllWorker${params.toString() ? `?${params.toString()}` : ""}`;
+    params.append("page", String(page));
+    params.append("limit", String(limit));
+    const url = `/worker/viewAllWorker?${params.toString()}`;
     const { data } = await apiClient.get(url);
     return data.data || data;
   },
