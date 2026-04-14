@@ -6,7 +6,7 @@ import { AxiosError } from "axios";
 import { motion } from "motion/react";
 import { workersApi, companiesApi } from "@/lib/api";
 import { useAuth } from "@/providers/auth-provider";
-import type { Worker, Company, PaginatedWorkerResponse, PaginatedCompanyResponse } from "@/types";
+import type { Worker, CompanyOption, PaginatedWorkerResponse } from "@/types";
 import { cn } from "@/lib/utils";
 import { extractArray, extractPagination } from "@/lib/pagination-helpers";
 import { TablePagination } from "@/components/ui/table-pagination";
@@ -124,11 +124,11 @@ function WorkersContent() {
   });
   const allWorkers: Worker[] = extractArray<Worker>(allWorkersResponse);
 
-  const { data: companiesResponse } = useQuery<PaginatedCompanyResponse>({
+  const { data: companiesResponse } = useQuery<CompanyOption[]>({
     queryKey: ["companies"],
-    queryFn: () => companiesApi.getAll(1, 10000),
+    queryFn: () => companiesApi.getAllCompanysWithNameId(),
   });
-  const companies: Company[] = extractArray<Company>(companiesResponse);
+  const companies: CompanyOption[] = extractArray<CompanyOption>(companiesResponse);
 
   const updateWorkerMutation = useMutation({
     mutationFn: workersApi.update,

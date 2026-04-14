@@ -7,7 +7,7 @@ import { motion } from "motion/react";
 import { dashboardApi, workersApi, companiesApi, companyPaymentsApi } from "@/lib/api";
 import { extractArray } from "@/lib/pagination-helpers";
 import { useAuth } from "@/providers/auth-provider";
-import type { Worker, Company, PaginatedWorkerResponse, PaginatedCompanyResponse, PaginatedCompanyPaymentResponse, CompanyPayment } from "@/types";
+import type { Worker, CompanyOption, PaginatedWorkerResponse, PaginatedCompanyPaymentResponse, CompanyPayment } from "@/types";
 import {
   Users,
   Building2,
@@ -71,12 +71,12 @@ export default function DashboardPage() {
   });
   const companyPayments: CompanyPayment[] = extractArray<CompanyPayment>(companyPaymentsResponse);
 
-  const { data: companiesResponse } = useQuery<PaginatedCompanyResponse>({
+  const { data: companiesResponse } = useQuery<CompanyOption[]>({
     queryKey: ["companies"],
-    queryFn: () => companiesApi.getAll(1, 10000),
+    queryFn: () => companiesApi.getAllCompanysWithNameId(),
     enabled: canAccess("MANAGE_COMPANY"),
   });
-  const companies: Company[] = extractArray<Company>(companiesResponse);
+  const companies: CompanyOption[] = extractArray<CompanyOption>(companiesResponse);
 
   // Calculate stats from data
   const totalWorkers = workers.length;

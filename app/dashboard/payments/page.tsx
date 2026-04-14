@@ -67,12 +67,11 @@ import type {
   WorkerPayment as OwnerPaymentToWorker,
   CompanyExpenditure,
   Worker,
-  Company,
+  CompanyOption,
   PaginatedCompanyPaymentResponse,
   PaginatedWorkerPaymentResponse,
   PaginatedExpenditureResponse,
   PaginatedWorkerResponse,
-  PaginatedCompanyResponse,
 } from "@/types";
 
 type PaymentMode = "Cheque" | "Bank Transfer" | "Cash" | "UPI";
@@ -251,11 +250,11 @@ export default function PaymentsPage() {
   });
   const workers: Worker[] = extractArray<Worker>(workersResponse);
 
-  const { data: companiesResponse } = useQuery<PaginatedCompanyResponse>({
+  const { data: companiesResponse } = useQuery<CompanyOption[]>({
     queryKey: ["companies"],
-    queryFn: () => companiesApi.getAll(1, 10000),
+    queryFn: () => companiesApi.getAllCompanysWithNameId(),
   });
-  const companies: Company[] = extractArray<Company>(companiesResponse);
+  const companies: CompanyOption[] = extractArray<CompanyOption>(companiesResponse);
 
   // Mutations
   const createCompanyPaymentMutation = useMutation({
@@ -1353,7 +1352,7 @@ function CompanyPaymentDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   payment: CompanyPaymentToOwner | null;
-  companies: Company[];
+  companies: CompanyOption[];
   onSubmit: (data: Partial<CompanyPaymentToOwner>, file?: File) => void;
   isLoading: boolean;
 }) {
@@ -1632,7 +1631,7 @@ function WorkerPaymentDialog({
   onOpenChange: (open: boolean) => void;
   payment: OwnerPaymentToWorker | null;
   workers: Worker[];
-  companies: Company[];
+  companies: CompanyOption[];
   onSubmit: (data: Partial<OwnerPaymentToWorker>, file?: File) => void;
   isLoading: boolean;
 }) {

@@ -17,6 +17,7 @@ import type {
   LoginCredentials,
   LoginResponse,
   WorkerOption,
+  CompanyOption,
 } from "@/types";
 
 // Auth API
@@ -148,8 +149,8 @@ export const companiesApi = {
     const { data } = await apiClient.get(`/company/viewAllCompany?${params.toString()}`);
     return data.data || data;
   },
-  getAllWorkersWithNameId: async (): Promise<WorkerOption[]> => {
-    const { data } = await apiClient.get("/company/viewAllWorkerwithName_Id");
+  getAllCompanysWithNameId: async (): Promise<CompanyOption[]> => {
+    const { data } = await apiClient.get("/company/viewAllCompanywithName_Id");
     return data.data || data;
   },
   create: async (formData: FormData): Promise<Company> => {
