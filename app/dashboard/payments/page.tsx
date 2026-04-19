@@ -838,10 +838,8 @@ export default function PaymentsPage() {
                     <TableRow>
                       <TableHead>Worker</TableHead>
                       <TableHead>Total Amount</TableHead>
+                      <TableHead>Passport No.</TableHead>
                       <TableHead>Company</TableHead>
-                      <TableHead>Hours</TableHead>
-                      <TableHead>Rate (Company)</TableHead>
-                      <TableHead>Rate (Worker)</TableHead>
                       <TableHead>Month/Year</TableHead>
                       <TableHead>Date</TableHead>
                       <TableHead className="text-right">Actions</TableHead>
@@ -852,7 +850,7 @@ export default function PaymentsPage() {
                       {workerPayments.length === 0 ? (
                         <TableRow>
                           <TableCell
-                            colSpan={9}
+                            colSpan={7}
                             className="text-center py-12 text-muted-foreground"
                           >
                             No worker payments found
@@ -874,16 +872,10 @@ export default function PaymentsPage() {
                             <TableCell className="font-semibold text-red-600">
                               {formatCurrency((payment.totalHours || 0) * (payment.hourRateToWorker || 0))}
                             </TableCell>
+                            <TableCell className="font-mono text-sm">
+                              {payment.workerInfo?.passportNumber || "N/A"}
+                            </TableCell>
                             <TableCell>{payment.companyName || "N/A"}</TableCell>
-                            <TableCell>{payment.totalHours || 0}h</TableCell>
-                            <TableCell>
-                              {formatCurrency(payment.hourRateFromCompany || 0)}
-                              /h
-                            </TableCell>
-                            <TableCell className="font-semibold">
-                              {formatCurrency(payment.hourRateToWorker || 0)}/h
-                            </TableCell>
-                            
                             <TableCell>
                               {payment.month} {payment.year}
                             </TableCell>
@@ -1230,28 +1222,25 @@ export default function PaymentsPage() {
         expenditure={editingExpenditure}
         onSubmit={(data) => {
           if (editingExpenditure) {
-            let hasChanges = false;
-            // Check if any field has changed
+            const changedFields: Record<string, string> = { _id: editingExpenditure._id };
+            // Only include fields that have actually changed
             const fieldKeys = ["purpose", "amount", "month", "year", "dateofPayment", "transactionId", "paymentMode", "remarks"];
             for (const key of fieldKeys) {
               const newVal = data.fields[key];
               const oldVal = key === "dateofPayment"
                 ? (editingExpenditure as any)[key]?.split("T")[0] || ""
-                : (editingExpenditure as any)[key];
+                : String((editingExpenditure as any)[key] ?? "");
               if (String(newVal ?? "") !== String(oldVal ?? "")) {
-                hasChanges = true;
-                break;
+                changedFields[key] = newVal;
               }
             }
-            if (data.file) {
-              hasChanges = true;
-            }
-            if (!hasChanges) {
+            const hasFieldChanges = Object.keys(changedFields).length > 1; // more than just _id
+            if (!hasFieldChanges && !data.file) {
               toast.info("No changes detected");
               return;
             }
             updateExpenditureMutation.mutate({
-              fields: { ...data.fields, _id: editingExpenditure._id },
+              fields: changedFields,
               file: data.file,
               oldFileUrl: editingExpenditure.paymentProof,
             });
