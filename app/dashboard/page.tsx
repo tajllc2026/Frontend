@@ -341,9 +341,9 @@ export default function DashboardPage() {
 
         {canAccess("COMPANY_OVERVIEW") && (
           <div className="flex items-center gap-2">
-            <span className="text-sm font-medium text-muted-foreground">Financial Year:</span>
+            <span className="text-sm font-medium text-muted-foreground ">Financial Year:</span>
             <select
-              className="border rounded-md px-3 py-1.5 text-sm bg-background hover:bg-muted/50 transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+              className="border rounded-md px-3 py-1.5 text-sm bg-background hover:bg-muted/50 transition-colors focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
               value={yearFilter}
               onChange={(e) => setYearFilter(e.target.value)}
             >
