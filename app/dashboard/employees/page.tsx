@@ -110,10 +110,17 @@ function EmployeesContent() {
   const employees: Employee[] = extractArray<Employee>(employeesResponse);
   const pagination = extractPagination(employeesResponse);
 
+  // Fetch employee stats from dedicated lightweight endpoint
+  const { data: employeeStats } = useQuery<{ total: number; activeEmployee: number; totalAdmin: number; totalEmployee: number }>({
+    queryKey: ["employeeStats"],
+    queryFn: () => employeesApi.getEmployeeStats(),
+  });
+
   const updateEmployeeMutation = useMutation({
     mutationFn: employeesApi.update,
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["employees"] });
+      queryClient.invalidateQueries({ queryKey: ["employeeStats"] });
       // If the updated employee is the currently logged-in user, update the auth context
       if (user && data && data._id === user._id) {
         updateUser({ ...user, ...data });
@@ -136,6 +143,7 @@ function EmployeesContent() {
     mutationFn: employeesApi.create,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["employees"] });
+      queryClient.invalidateQueries({ queryKey: ["employeeStats"] });
       setAddForm({ role: "EMPLOYEE", Permissions: [] });
       setAddPicFile(null);
       setAddPicPreview(null);
@@ -175,10 +183,10 @@ function EmployeesContent() {
   };
 
   const stats = {
-    total: employees.length,
-    admins: employees.filter((e) => e.role === "ADMIN").length,
-    employees: employees.filter((e) => e.role === "EMPLOYEE").length,
-    active: employees.filter((e) => e.is_Active).length,
+    total: employeeStats?.total ?? 0,
+    admins: employeeStats?.totalAdmin ?? 0,
+    employees: employeeStats?.totalEmployee ?? 0,
+    active: employeeStats?.activeEmployee ?? 0,
   };
 
   const handleViewEmployee = (employee: Employee) => {

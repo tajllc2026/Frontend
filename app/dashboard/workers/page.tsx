@@ -117,12 +117,11 @@ function WorkersContent() {
   const workers: Worker[] = extractArray<Worker>(workersResponse);
   const pagination = extractPagination(workersResponse);
 
-  // Always fetch all workers (unfiltered) for stats — page 1 with a large limit
-  const { data: allWorkersResponse } = useQuery<PaginatedWorkerResponse>({
-    queryKey: ["allWorkers"],
-    queryFn: () => workersApi.getAll(1, 10000),
+  // Fetch worker summary stats from dedicated lightweight endpoint
+  const { data: workerSummary } = useQuery<{ totalWorkers: number; active: number; inactive: number }>({
+    queryKey: ["workerSummary"],
+    queryFn: () => workersApi.getWorkerSummary(),
   });
-  const allWorkers: Worker[] = extractArray<Worker>(allWorkersResponse);
 
   const { data: companiesResponse } = useQuery<CompanyOption[]>({
     queryKey: ["companies"],
@@ -134,7 +133,7 @@ function WorkersContent() {
     mutationFn: workersApi.update,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["workers"] });
-      queryClient.invalidateQueries({ queryKey: ["allWorkers"] });
+      queryClient.invalidateQueries({ queryKey: ["workerSummary"] });
       setIsEditOpen(false);
       setSelectedWorker(null);
       setEditNewDocument(null);
@@ -155,7 +154,7 @@ function WorkersContent() {
     mutationFn: workersApi.create,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["workers"] });
-      queryClient.invalidateQueries({ queryKey: ["allWorkers"] });
+      queryClient.invalidateQueries({ queryKey: ["workerSummary"] });
       setAddForm({ is_Active: true, category: "HVAC Systems", contactNo: ["", "", "", ""] });
       setDocuments([]);
       setAddPicFile(null);
@@ -199,9 +198,9 @@ function WorkersContent() {
   };
 
   const stats = {
-    total: allWorkers.length,
-    active: allWorkers.filter((w) => w.is_Active).length,
-    inactive: allWorkers.filter((w) => !w.is_Active).length,
+    total: workerSummary?.totalWorkers ?? 0,
+    active: workerSummary?.active ?? 0,
+    inactive: workerSummary?.inactive ?? 0,
   };
 
   const handleViewWorker = (worker: Worker) => {

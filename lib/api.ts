@@ -107,6 +107,10 @@ export const workersApi = {
     );
     return data.data || data;
   },
+  getWorkerSummary: async (): Promise<{ totalWorkers: number; active: number; inactive: number }> => {
+    const { data } = await apiClient.get("/worker/getWorkerSummary");
+    return data.data || data;
+  },
 };
 
 // Employees API
@@ -138,6 +142,10 @@ export const employeesApi = {
     );
     return data.data || data;
   },
+  getEmployeeStats: async (): Promise<{ total: number; activeEmployee: number; totalAdmin: number; totalEmployee: number }> => {
+    const { data } = await apiClient.get("/employee/getEmployeeStats");
+    return data.data || data;
+  },
 };
 
 // Companies API
@@ -147,6 +155,10 @@ export const companiesApi = {
     params.append("page", String(page));
     params.append("limit", String(limit));
     const { data } = await apiClient.get(`/company/viewAllCompany?${params.toString()}`);
+    return data.data || data;
+  },
+  getCompanyStats: async (): Promise<{ totalCompanies: number }> => {
+    const { data } = await apiClient.get("/company/viewCompanyStats");
     return data.data || data;
   },
   getAllCompanysWithNameId: async (): Promise<CompanyOption[]> => {

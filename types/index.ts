@@ -81,6 +81,21 @@ export interface Worker {
   updatedAt?: string;
 }
 
+// Worker Summary (from /getWorkerSummary endpoint)
+export interface WorkerSummary {
+  totalWorkers: number;
+  active: number;
+  inactive: number;
+}
+
+// Employee Stats (from /getEmployeeStats endpoint)
+export interface EmployeeStats {
+  total: number;
+  activeEmployee: number;
+  totalAdmin: number;
+  totalEmployee: number;
+}
+
 // Pagination
 export interface PaginationInfo {
   currentPage: number;

@@ -87,10 +87,17 @@ function CompaniesContent() {
   const companies: Company[] = extractArray<Company>(companiesResponse);
   const pagination = extractPagination(companiesResponse);
 
+  // Fetch company stats from dedicated lightweight endpoint
+  const { data: companyStats } = useQuery<{ totalCompanies: number }>({
+    queryKey: ["companyStats"],
+    queryFn: () => companiesApi.getCompanyStats(),
+  });
+
   const updateCompanyMutation = useMutation({
     mutationFn: companiesApi.update,
     onSuccess: (_data, _variables, _context) => {
       queryClient.invalidateQueries({ queryKey: ["companies"] });
+      queryClient.invalidateQueries({ queryKey: ["companyStats"] });
       setIsEditOpen(false);
       setSelectedCompany(null);
       setEditLogoFile(null);
@@ -118,6 +125,7 @@ function CompaniesContent() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["companies"] });
+      queryClient.invalidateQueries({ queryKey: ["companyStats"] });
       setAddForm({});
       setAddLogoFile(null);
       setAddLogoPreview(null);
@@ -338,7 +346,7 @@ function CompaniesContent() {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Total Companies</p>
-                <p className="text-2xl font-bold">{companies.length}</p>
+                <p className="text-2xl font-bold">{companyStats?.totalCompanies ?? 0}</p>
               </div>
             </CardContent>
           </Card>
