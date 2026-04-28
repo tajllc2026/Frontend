@@ -4,10 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
-import { dashboardApi, workersApi, companiesApi, companyPaymentsApi } from "@/lib/api";
+import { dashboardApi, companiesApi, workersApi, employeesApi, companyPaymentsApi } from "@/lib/api";
 import { extractArray } from "@/lib/pagination-helpers";
 import { useAuth } from "@/providers/auth-provider";
-import type { Worker, CompanyOption, PaginatedWorkerResponse, PaginatedCompanyPaymentResponse, CompanyPayment } from "@/types";
+import type { PaginatedCompanyPaymentResponse, CompanyPayment } from "@/types";
 import {
   Users,
   Building2,
@@ -34,9 +34,6 @@ import {
   YAxis,
   Tooltip,
   ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
 } from "recharts";
 
 export default function DashboardPage() {
@@ -45,43 +42,57 @@ export default function DashboardPage() {
   const [yearFilter, setYearFilter] = useState(new Date().getFullYear().toString());
 
   // Redirect users without COMPANY_OVERVIEW permission to the welcome page
+  const hasOverviewAccess = user?.role === "ADMIN" || (user?.Permissions || []).includes("COMPANY_OVERVIEW");
+  
   useEffect(() => {
-    if (user && !canAccess("COMPANY_OVERVIEW")) {
+    if (user && !hasOverviewAccess) {
       router.replace("/dashboard/welcome");
     }
-  }, [user, canAccess, router]);
+  }, [user, hasOverviewAccess, router]);
 
   const { data: stats, isLoading: statsLoading } = useQuery({
     queryKey: ["dashboard-stats", yearFilter],
     queryFn: () => dashboardApi.getStats(yearFilter),
     enabled: canAccess("COMPANY_OVERVIEW"),
+    retry: false,
   });
 
-  const { data: workersResponse } = useQuery<PaginatedWorkerResponse>({
-    queryKey: ["workers"],
-    queryFn: () => workersApi.getAll(1, 10000),
+  // Fetch worker summary stats from dedicated lightweight endpoint
+  const { data: workerSummary } = useQuery<{ totalWorkers: number; active: number; inactive: number }>({
+    queryKey: ["workerSummary"],
+    queryFn: () => workersApi.getWorkerSummary(),
     enabled: canAccess("MANAGE_WORKERS"),
+    retry: false,
   });
-  const workers: Worker[] = extractArray<Worker>(workersResponse);
 
   const { data: companyPaymentsResponse } = useQuery<PaginatedCompanyPaymentResponse>({
     queryKey: ["company-payments-recent", yearFilter],
     queryFn: () => companyPaymentsApi.getAll(undefined, yearFilter, 1, 10000),
     enabled: canAccess("MANAGE_PAYMENTS"),
+    retry: false,
   });
   const companyPayments: CompanyPayment[] = extractArray<CompanyPayment>(companyPaymentsResponse);
 
-  const { data: companiesResponse } = useQuery<CompanyOption[]>({
-    queryKey: ["companies"],
-    queryFn: () => companiesApi.getAllCompanysWithNameId(),
+  // Fetch company stats from dedicated lightweight endpoint
+  const { data: companyStats } = useQuery<{ totalCompanies: number }>({
+    queryKey: ["companyStats"],
+    queryFn: () => companiesApi.getCompanyStats(),
     enabled: canAccess("MANAGE_COMPANY"),
+    retry: false,
   });
-  const companies: CompanyOption[] = extractArray<CompanyOption>(companiesResponse);
 
-  // Calculate stats from data
-  const totalWorkers = workers.length;
-  const activeWorkers = workers.filter((w) => w.is_Active).length;
-  const totalCompanies = companies.length;
+  // Fetch employee stats from dedicated lightweight endpoint
+  const { data: employeeStats } = useQuery<{ total: number; activeEmployee: number; totalAdmin: number; totalEmployee: number }>({
+    queryKey: ["employeeStats"],
+    queryFn: () => employeesApi.getEmployeeStats(),
+    enabled: canAccess("MANAGE_EMPLOYEES"),
+    retry: false,
+  });
+
+  // Calculate stats from dedicated endpoints
+  const totalWorkers = workerSummary?.totalWorkers ?? 0;
+  const activeWorkers = workerSummary?.active ?? 0;
+  const totalCompanies = companyStats?.totalCompanies ?? 0;
 
   const { totalRevenue, totalWorkerExpense, totalInternalExpense, profitLoss, monthlyData } = useMemo(() => {
     let rev = 0;
@@ -132,18 +143,7 @@ export default function DashboardPage() {
     return { totalRevenue: rev, totalWorkerExpense: workerExp, totalInternalExpense: internalExp, profitLoss: profit, monthlyData: chartData };
   }, [stats]);
 
-  // Worker specialization distribution
-  const categoryData = [
-    { name: "HVAC Systems", value: workers.filter((w) => w.category === "HVAC Systems").length, color: "#1e40af" },
-    { name: "Electromechanical", value: workers.filter((w) => w.category === "Electromechanical").length, color: "#b8860b" },
-    { name: "Plumbing & Sanitary", value: workers.filter((w) => w.category === "Plumbing & Sanitary").length, color: "#0e7490" },
-    { name: "Floor & Wall Tiling", value: workers.filter((w) => w.category === "Floor & Wall Tiling").length, color: "#7c3aed" },
-    { name: "Carpentry & Wood Flooring", value: workers.filter((w) => w.category === "Carpentry & Wood Flooring").length, color: "#a16207" },
-    { name: "Engraving & Ornamentation", value: workers.filter((w) => w.category === "Engraving & Ornamentation").length, color: "#be185d" },
-    { name: "False Ceiling & Partitions", value: workers.filter((w) => w.category === "False Ceiling & Partitions").length, color: "#059669" },
-    { name: "Sanitary & Pipes Repairing", value: workers.filter((w) => w.category === "Sanitary & Pipes Repairing").length, color: "#dc2626" },
-    { name: "Plaster Works", value: workers.filter((w) => w.category === "Plaster Works").length, color: "#6366f1" },
-  ].filter((item) => item.value > 0);
+
 
   const statCards = [
     {
@@ -184,7 +184,7 @@ export default function DashboardPage() {
     },
   ];
 
-  const recentWorkers = workers.slice(0, 6);
+
 
   // Get the 6 most recent company payments (sorted by createdAt descending)
   const recentCompanyPayments = useMemo(() => {
@@ -553,9 +553,9 @@ export default function DashboardPage() {
           </Card>
         </motion.div>
 
-        
 
-        {/* Worker Distribution */}
+
+        {/* Staff Overview */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -563,54 +563,63 @@ export default function DashboardPage() {
         >
           <Card className="h-full">
             <CardHeader>
-              <CardTitle className="text-lg">Worker Distribution</CardTitle>
-              <CardDescription>By specialization</CardDescription>
+              <CardTitle className="text-lg">Staff Overview</CardTitle>
+              <CardDescription>Workers & employees summary</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="h-[200px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={categoryData}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={50}
-                      outerRadius={80}
-                      dataKey="value"
-                      paddingAngle={2}
-                    >
-                      {categoryData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      contentStyle={{
-                        background: "hsl(var(--background))",
-                        border: "1px solid hsl(var(--border))",
-                        borderRadius: "8px",
-                      }}
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-              <div className="flex flex-col gap-2 mt-2">
-                {categoryData.map((item) => (
-                  <div
-                    key={item.name}
-                    className="flex items-center justify-between"
-                  >
-                    <div className="flex items-center gap-2">
-                      <div
-                        className="h-3 w-3 rounded-full"
-                        style={{ backgroundColor: item.color }}
-                      />
-                      <span className="text-sm text-muted-foreground">
-                        {item.name}
-                      </span>
+              <div className="space-y-4">
+                <div className="flex items-center justify-between p-3 rounded-lg bg-primary/5">
+                  <div className="flex items-center gap-3">
+                    <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                      <Users className="h-5 w-5 text-primary" />
                     </div>
-                    <span className="text-sm font-medium">{item.value}</span>
+                    <div>
+                      <p className="text-sm font-medium">Total Workers</p>
+                      <p className="text-xs text-muted-foreground">All registered workers</p>
+                    </div>
                   </div>
-                ))}
+                  <p className="text-2xl font-bold">{totalWorkers}</p>
+                </div>
+                <div className="flex items-center justify-between p-3 rounded-lg bg-green-50/50">
+                  <div className="flex items-center gap-3">
+                    <div className="h-10 w-10 rounded-lg bg-green-100 flex items-center justify-center">
+                      <UserCheck className="h-5 w-5 text-green-600" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium">Active Workers</p>
+                      <p className="text-xs text-muted-foreground">Currently deployed</p>
+                    </div>
+                  </div>
+                  <p className="text-2xl font-bold text-green-600">{activeWorkers}</p>
+                </div>
+                {employeeStats && (
+                  <>
+                    <div className="flex items-center justify-between p-3 rounded-lg bg-blue-50/50">
+                      <div className="flex items-center gap-3">
+                        <div className="h-10 w-10 rounded-lg bg-blue-100 flex items-center justify-center">
+                          <Users className="h-5 w-5 text-blue-600" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium">Employees</p>
+                          <p className="text-xs text-muted-foreground">Active system users</p>
+                        </div>
+                      </div>
+                      <p className="text-2xl font-bold text-blue-600">{employeeStats.activeEmployee}</p>
+                    </div>
+                    <div className="flex items-center justify-between p-3 rounded-lg" style={{ backgroundColor: "rgba(230, 126, 34, 0.05)" }}>
+                      <div className="flex items-center gap-3">
+                        <div className="h-10 w-10 rounded-lg flex items-center justify-center" style={{ backgroundColor: "rgba(230, 126, 34, 0.1)" }}>
+                          <Building2 className="h-5 w-5" style={{ color: "#e67e22" }} />
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium">Client Companies</p>
+                          <p className="text-xs text-muted-foreground">Registered companies</p>
+                        </div>
+                      </div>
+                      <p className="text-2xl font-bold" style={{ color: "#e67e22" }}>{totalCompanies}</p>
+                    </div>
+                  </>
+                )}
               </div>
             </CardContent>
           </Card>

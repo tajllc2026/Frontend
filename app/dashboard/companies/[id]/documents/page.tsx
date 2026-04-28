@@ -5,8 +5,8 @@ import { useParams, useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "motion/react";
 import { companiesApi } from "@/lib/api";
-import { extractArray } from "@/lib/pagination-helpers";
-import type { CompanyDocument, Company, PaginatedCompanyResponse } from "@/types";
+
+import type { CompanyDocument, Company } from "@/types";
 import { UploadProgressBar } from "@/components/ui/upload-progress-bar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -128,14 +128,11 @@ function CompanyDocumentsContent() {
   const [isUploading, setIsUploading] = useState(false);
   const uploadCompleteTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Fetch all companies and find the current one
-  const { data: companiesResponse, isLoading } = useQuery<PaginatedCompanyResponse>({
-    queryKey: ["companies"],
-    queryFn: () => companiesApi.getAll(1, 10000),
+  // Fetch the specific company by ID
+  const { data: company, isLoading } = useQuery<Company | null>({
+    queryKey: ["company-detail", companyId],
+    queryFn: () => companiesApi.getById(companyId),
   });
-  const companies: Company[] = extractArray<Company>(companiesResponse);
-
-  const company = companies.find((c) => c._id === companyId);
 
   // Upload documents mutation with progress tracking
   const uploadMutation = useMutation({
@@ -152,7 +149,7 @@ function CompanyDocumentsContent() {
         setUploadProgress(progress);
       });
     },
-    onSuccess: () => {
+    onSuccess: async () => {
       setUploadProgress(100);
       // Keep the bike at 100% for a moment before hiding
       uploadCompleteTimerRef.current = setTimeout(() => {
@@ -161,7 +158,7 @@ function CompanyDocumentsContent() {
         setSelectedFiles([]);
         setDescriptions([]);
       }, 1500);
-      queryClient.invalidateQueries({ queryKey: ["companies"] });
+      await queryClient.invalidateQueries({ queryKey: ["company-detail", companyId] });
       toast.success("Documents uploaded successfully");
     },
     onError: () => {
@@ -176,8 +173,8 @@ function CompanyDocumentsContent() {
     mutationFn: async (fileUrl: string) => {
       return companiesApi.deleteDocument(companyId, fileUrl);
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["companies"] });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["company-detail", companyId] });
       setDeleteConfirm(null);
       toast.success("Document deleted successfully");
     },

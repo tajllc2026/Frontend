@@ -36,12 +36,14 @@ export default function LoginPage() {
   const router = useRouter();
   const { login, isAuthenticated, isLoading, user } = useAuth();
 
+  // If user is already authenticated (e.g. navigating to /login directly), redirect away
   useEffect(() => {
     if (!isLoading && isAuthenticated && user) {
       const hasOverview = user.role === "ADMIN" || (user.Permissions || []).includes("COMPANY_OVERVIEW");
-      router.push(hasOverview ? "/dashboard" : "/dashboard/welcome");
+      router.replace(hasOverview ? "/dashboard" : "/dashboard/welcome");
     }
   }, [isLoading, isAuthenticated, user, router]);
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -54,7 +56,7 @@ export default function LoginPage() {
       login(response.data.user, response.data.accessToken, response.data.refreshToken);
       toast.success(`Welcome back, ${response.data.user.name}!`);
       const hasOverview = response.data.user.role === "ADMIN" || (response.data.user.Permissions || []).includes("COMPANY_OVERVIEW");
-      router.push(hasOverview ? "/dashboard" : "/dashboard/welcome");
+      router.replace(hasOverview ? "/dashboard" : "/dashboard/welcome");
     },
     onError: () => {
       toast.error("Invalid email or password. Please try again.");

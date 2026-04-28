@@ -111,12 +111,14 @@ apiClient.interceptors.response.use(
       } catch (refreshError) {
         processQueue(refreshError, null);
 
-        // Clear auth data and redirect to login
+        // Clear auth data and let the auth provider handle the redirect
         if (typeof window !== "undefined") {
           localStorage.removeItem("accessToken");
           localStorage.removeItem("refreshToken");
           localStorage.removeItem("user");
-          window.location.href = "/login";
+          // Dispatch a custom event so the auth provider can handle logout cleanly
+          // instead of doing a hard window.location.href redirect which causes page reload loops
+          window.dispatchEvent(new CustomEvent("auth:session-expired"));
         }
 
         return Promise.reject(refreshError);

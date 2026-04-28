@@ -63,6 +63,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  // Listen for session expiry from the axios interceptor
+  useEffect(() => {
+    const handleSessionExpired = () => {
+      setAuthState({
+        user: null,
+        token: null,
+        isAuthenticated: false,
+        isLoading: false,
+      });
+    };
+
+    window.addEventListener("auth:session-expired", handleSessionExpired);
+    return () => window.removeEventListener("auth:session-expired", handleSessionExpired);
+  }, []);
+
   const login = useCallback(
     (user: User, accessToken: string, refreshToken: string) => {
       localStorage.setItem("user", JSON.stringify(user));
