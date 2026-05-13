@@ -161,13 +161,16 @@ export const companiesApi = {
     const { data } = await apiClient.get("/company/viewCompanyStats");
     return data.data || data;
   },
+ //one controller for just fetching documents by sending companyid 
+
   getById: async (id: string): Promise<Company | null> => {
-    // Fetch all companies (no pagination limit) and find by ID
-    const { data } = await apiClient.get(`/company/viewAllCompany?page=1&limit=10000`);
-    const payload = data.data || data;
-    const companies = payload.companies || [];
-    return companies.find((c: Company) => c._id === id) || null;
+    const { data } = await apiClient.get(`/company/viewACompanydocuments?id=${id}`);
+    
+    return  data.data || data;
+
   },
+
+
   getAllCompanysWithNameId: async (): Promise<CompanyOption[]> => {
     const { data } = await apiClient.get("/company/viewAllCompanywithName_Id");
     return data.data || data;
