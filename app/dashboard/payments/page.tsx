@@ -423,6 +423,8 @@ export default function PaymentsPage() {
     return new Intl.NumberFormat("en-AE", {
       style: "currency",
       currency: "AED",
+      minimumFractionDigits: 2, // Standard look for normal numbers (e.g., 10.50)
+      maximumFractionDigits: 4, // Prevents rounding for high-precision inputs up to 4 decimals
     }).format(amount);
   };
 
@@ -1445,6 +1447,7 @@ function CompanyPaymentDialog({
               <Input
                 id="amount"
                 type="number"
+                step="any"
                 value={formData.amount}
                 onChange={(e) =>
                   setFormData({ ...formData, amount: e.target.value })
@@ -1798,6 +1801,7 @@ function WorkerPaymentDialog({
               <Input
                 id="hourRateFromCompany"
                 type="number"
+                step="any"
                 min="0"
                 value={formData.hourRateFromCompany}
                 onChange={(e) =>
@@ -1816,6 +1820,7 @@ function WorkerPaymentDialog({
                 id="hourRateToWorker"
                 type="number"
                 min="0"
+                step="any"
                 value={formData.hourRateToWorker}
                 onChange={(e) =>
                   setFormData({ ...formData, hourRateToWorker: e.target.value })
@@ -2072,6 +2077,7 @@ function ExpenditureDialog({
               <Input
                 id="amount"
                 type="number"
+                step="any"
                 value={formData.amount}
                 onChange={(e) =>
                   setFormData({ ...formData, amount: e.target.value })
@@ -2246,10 +2252,12 @@ function ViewPaymentDialog({
 }) {
   if (!data) return null;
 
-  const formatCurrency = (amount: number) => {
+ const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat("en-AE", {
       style: "currency",
       currency: "AED",
+      minimumFractionDigits: 2, // Keeps standard display look (e.g., AED 10.50)
+      maximumFractionDigits: 4, // Stops rounding for precise values (e.g., AED 0.489)
     }).format(amount);
   };
 
