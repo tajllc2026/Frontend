@@ -931,8 +931,9 @@ function WorkersContent() {
                   <Label>Money Per Hour (AED) *</Label>
                   <Input
                     type="number"
+                    step="any"
                     value={String(addForm.moneyPerHour || "")}
-                    onChange={(e) => setAddForm({ ...addForm, moneyPerHour: Number.parseInt(e.target.value) })}
+                    onChange={(e) => setAddForm({ ...addForm, moneyPerHour: Number.parseFloat(e.target.value) })}
                     placeholder="15"
                   />
                 </div>
@@ -940,8 +941,9 @@ function WorkersContent() {
                   <Label>WPS Payment (AED) *</Label>
                   <Input
                     type="number"
+                    step="any"
                     value={String(addForm.wpsPayment || "")}
-                    onChange={(e) => setAddForm({ ...addForm, wpsPayment: Number.parseInt(e.target.value) })}
+                    onChange={(e) => setAddForm({ ...addForm, wpsPayment: Number.parseFloat(e.target.value) })}
                     placeholder="2500"
                   />
                 </div>
