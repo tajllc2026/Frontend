@@ -934,7 +934,7 @@ function WorkersContent() {
                     step="any"
                     value={String(addForm.moneyPerHour || "")}
                     onChange={(e) => setAddForm({ ...addForm, moneyPerHour: Number.parseFloat(e.target.value) })}
-                    placeholder="15"
+                    placeholder="15.00"
                   />
                 </div>
                 <div className="space-y-2">
@@ -944,7 +944,7 @@ function WorkersContent() {
                     step="any"
                     value={String(addForm.wpsPayment || "")}
                     onChange={(e) => setAddForm({ ...addForm, wpsPayment: Number.parseFloat(e.target.value) })}
-                    placeholder="2500"
+                    placeholder="2500.00"
                   />
                 </div>
                 <div className="space-y-2">
