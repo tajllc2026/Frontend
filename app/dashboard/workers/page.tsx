@@ -930,22 +930,27 @@ function WorkersContent() {
                 <div className="space-y-2">
                   <Label>Money Per Hour (AED) *</Label>
                   <Input
-                    type="number"
-                    step="any"
-                    value={String(addForm.moneyPerHour || "")}
-                    onChange={(e) => setAddForm({ ...addForm, moneyPerHour: Number.parseFloat(e.target.value) })}
+                    type="text"
+                    inputMode="decimal"
+                    value={addForm.moneyPerHour !== undefined && addForm.moneyPerHour !== null ? String(addForm.moneyPerHour) : ""}
+                    onChange={(e) => setAddForm({ ...addForm, moneyPerHour: e.target.value })}
                     placeholder="15.00"
                   />
+
                 </div>
                 <div className="space-y-2">
                   <Label>WPS Payment (AED) *</Label>
-                  <Input
-                    type="number"
-                    step="any"
-                    value={String(addForm.wpsPayment || "")}
-                    onChange={(e) => setAddForm({ ...addForm, wpsPayment: Number.parseFloat(e.target.value) })}
-                    placeholder="2500.00"
-                  />
+                 <Input 
+  type="text" 
+  inputMode="decimal"
+  value={addForm.wpsPayment !== undefined && addForm.wpsPayment !== null ? String(addForm.wpsPayment) : ""} 
+  onChange={(e) => setAddForm({ 
+    ...addForm, 
+    wpsPayment: e.target.value as any // Forces TypeScript to accept the string
+  })} 
+  placeholder="2500.00" 
+/>
+
                 </div>
                 <div className="space-y-2">
                   <Label>Company Name *</Label>
@@ -1386,12 +1391,27 @@ function WorkersContent() {
               </div>
               <div className="space-y-2">
                 <Label>Money Per Hour (AED)</Label>
-                <Input type="number" value={editForm.moneyPerHour || ""} onChange={(e) => setEditForm({ ...editForm, moneyPerHour: Number.parseInt(e.target.value) })} />
-              </div>
+                <Input 
+  type="text" 
+  inputMode="decimal"
+  value={editForm.moneyPerHour !== undefined && editForm.moneyPerHour !== null ? String(editForm.moneyPerHour) : ""} 
+  onChange={(e) => setEditForm({ ...editForm, moneyPerHour: e.target.value as any })} 
+  placeholder="15.00" 
+/>
+ </div>
               <div className="space-y-2">
                 <Label>WPS Payment (AED)</Label>
-                <Input type="number" value={editForm.wpsPayment || ""} onChange={(e) => setEditForm({ ...editForm, wpsPayment: Number.parseInt(e.target.value) })} />
-              </div>
+               <Input 
+  type="text" 
+  inputMode="decimal"
+  value={editForm.wpsPayment !== undefined && editForm.wpsPayment !== null ? String(editForm.wpsPayment) : ""} 
+  onChange={(e) => setEditForm({ 
+    ...editForm, 
+    wpsPayment: e.target.value as any // Bypasses TS error while typing
+  })} 
+  placeholder="2500.00" 
+/>
+  </div>
               <div className="space-y-2">
                 <Label>Duty Hours</Label>
                 <Input type="number" value={editForm.dutyHour || ""} onChange={(e) => setEditForm({ ...editForm, dutyHour: Number.parseInt(e.target.value) })} />
