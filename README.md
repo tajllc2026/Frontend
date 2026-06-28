@@ -367,7 +367,7 @@ The frontend will start on `http://localhost:3000` by default.
 | ----------------- | ----------------------------------------------------- |
 | `npm run dev`     | Start Next.js dev server with Turbopack               |
 | `npm run build`   | Create optimized production build                     |
-| `npm start`       | Serve the production build                            |
+| `npm start`       | Serve The production build                            |
 | `npm run lint`    | Run ESLint checks                                     |
 
 ---
