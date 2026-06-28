@@ -718,7 +718,7 @@ export default function DashboardPage() {
                           +{payment.amount.toLocaleString()} AED
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          {new Date(payment.dateofPayment).toLocaleDateString()}
+                          {new Date(payment.dateofPayment).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
                         </p>
                       </div>
                     </div>
