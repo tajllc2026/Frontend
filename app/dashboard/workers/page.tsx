@@ -875,7 +875,10 @@ function WorkersContent() {
                               {worker.companyName}
                             </TableCell>
                             <TableCell className="hidden sm:table-cell">
-                              <span className="text-xs px-2 py-1 rounded-full font-medium bg-primary/10 text-primary">
+                              <span
+                                className="text-xs px-2.5 py-1 rounded-full font-medium bg-primary/10 text-primary inline-block max-w-[150px] truncate align-middle"
+                                title={worker.category}
+                              >
                                 {worker.category}
                               </span>
                             </TableCell>
