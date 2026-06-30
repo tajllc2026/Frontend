@@ -388,12 +388,13 @@ function WorkersContent() {
       }
     }
 
-    // Document swap: old URL to delete + new file to upload
-    if (editDeleteDocUrl) {
+    // Document swap: only count as change when a new file is actually uploaded
+    if (editDeleteDocUrl && editNewDocument) {
       formData.append("documents", editDeleteDocUrl);
+      formData.append("newdocument", editNewDocument);
       hasChanges = true;
-    }
-    if (editNewDocument) {
+    } else if (!editDeleteDocUrl && editNewDocument) {
+      // Adding a new document (no existing doc to delete)
       formData.append("newdocument", editNewDocument);
       hasChanges = true;
     }
