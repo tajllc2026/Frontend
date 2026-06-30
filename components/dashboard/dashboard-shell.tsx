@@ -100,7 +100,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             src="/logo2.avif"
             alt="TRTS"
             width={32}
-            height={32}
+            height={22}
+            style={{ width: "auto", height: "auto" }}
             className="rounded-md"
           />
           <span className="font-bold text-sm text-primary">TRTS Portal</span>
@@ -130,7 +131,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 src="/logo2.avif"
                 alt="TRTS Logo"
                 width={40}
-                height={40}
+                height={27}
+                style={{ width: "auto", height: "auto" }}
                 className="rounded-md"
               />
               <div>
@@ -246,7 +248,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                     src="/logo2.avif"
                     alt="TRTS"
                     width={36}
-                    height={36}
+                    height={25}
+                    style={{ width: "auto", height: "auto" }}
                     className="rounded-md"
                   />
                   <div>

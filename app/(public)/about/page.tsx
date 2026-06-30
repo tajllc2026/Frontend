@@ -204,8 +204,9 @@ export default function AboutPage() {
                     src="/logo2.avif"
                     alt="TRTS Company Logo"
                     width={280}
-                    height={280}
-                    className="rounded-xl w-48 h-48 md:w-64 md:h-64 object-contain"
+                    height={191}
+                    style={{ width: "auto", height: "auto" }}
+                    className="rounded-xl object-contain"
                   />
                 </div>
                 <div className="mt-6 text-center">

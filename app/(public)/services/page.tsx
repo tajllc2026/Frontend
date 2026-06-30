@@ -243,6 +243,7 @@ export default function ServicesPage() {
                     src={service.image || "/placeholder.svg"}
                     alt={service.title}
                     fill
+                    sizes="(max-width: 1024px) 100vw, 50vw"
                     className="object-cover transition-transform duration-700 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-r from-foreground/30 to-transparent" />

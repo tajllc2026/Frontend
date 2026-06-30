@@ -107,7 +107,8 @@ export default function ResetPasswordPage() {
                 src="/logo1.avif"
                 alt="TRTS Logo"
                 width={200}
-                height={200}
+                height={137}
+                style={{ width: "auto", height: "auto" }}
                 className="rounded-xl"
               />
             </div>
@@ -193,7 +194,8 @@ export default function ResetPasswordPage() {
                 src="/logo2.avif"
                 alt="TRTS Logo"
                 width={44}
-                height={44}
+                height={30}
+                style={{ width: "auto", height: "auto" }}
                 className="rounded-md"
               />
               <div>

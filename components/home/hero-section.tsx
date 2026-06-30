@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useScroll, useTransform } from "motion/react";
-import { useRef } from "react";
+
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
@@ -29,16 +29,12 @@ const itemVariants:Variants = {
 };
 
 export function HeroSection() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end start"],
-  });
-  const imageY = useTransform(scrollYProgress, [0, 1], [0, 80]);
-  const textY = useTransform(scrollYProgress, [0, 1], [0, -30]);
+  const { scrollY } = useScroll();
+  const imageY = useTransform(scrollY, [0, 800], [0, 80]);
+  const textY = useTransform(scrollY, [0, 800], [0, -30]);
 
   return (
-    <section ref={sectionRef} className="relative overflow-hidden bg-background">
+    <section className="relative overflow-hidden bg-background">
       {/* Animated background pattern */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,hsl(var(--border))_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--border))_1px,transparent_1px)] bg-[size:4rem_4rem] opacity-20" />
       <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-primary/3 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
@@ -193,7 +189,8 @@ export function HeroSection() {
                       src="/logo2.avif"
                       alt="TRTS Logo"
                       width={40}
-                      height={40}
+                      height={27}
+                      style={{ width: "auto", height: "auto" }}
                       className="rounded-md"
                     />
                     <div>
