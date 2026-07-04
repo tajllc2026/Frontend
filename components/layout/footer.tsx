@@ -34,7 +34,8 @@ export function Footer() {
                 src="/logo2.avif"
                 alt="TRTS Logo"
                 width={44}
-                height={44}
+                height={30}
+                style={{ width: "auto", height: "auto" }}
                 className="rounded-md"
               />
               <div>

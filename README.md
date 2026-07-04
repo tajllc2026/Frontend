@@ -10,6 +10,7 @@
 
 &nbsp;
 
+
 [![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=next.js&logoColor=white)](https://nextjs.org/)
 [![Express](https://img.shields.io/badge/Express-v5-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -367,7 +368,7 @@ The frontend will start on `http://localhost:3000` by default.
 | ----------------- | ----------------------------------------------------- |
 | `npm run dev`     | Start Next.js dev server with Turbopack               |
 | `npm run build`   | Create optimized production build                     |
-| `npm start`       | Serve the production build                            |
+| `npm start`       | Serve The production build                            |
 | `npm run lint`    | Run ESLint checks                                     |
 
 ---

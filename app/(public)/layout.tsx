@@ -11,7 +11,7 @@ export default function PublicLayout({
   return (
     <>
       <Header />
-      <main className="min-h-screen pt-[65px]">{children}</main>
+      <main className="relative min-h-screen pt-[65px]">{children}</main>
       <Footer />
       <WhatsAppButton />
     </>

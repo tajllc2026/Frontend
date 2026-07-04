@@ -80,7 +80,8 @@ export function Header() {
               src="/logo2.avif"
               alt="TRTS Logo"
               width={48}
-              height={48}
+              height={33}
+              style={{ width: "auto", height: "auto" }}
               className="rounded-md"
             />
           </motion.div>
