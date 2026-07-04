@@ -107,7 +107,7 @@ function WorkersContent() {
       if (searchType === "passport") {
         return workersApi.searchByPassport(trimmed);
       } else {
-        return workersApi.searchByName(trimmed);
+        return workersApi.searchByCompanyName(trimmed);
       }
     },
     placeholderData: (prev) => prev,
@@ -568,13 +568,13 @@ function WorkersContent() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="passport">Passport Number</SelectItem>
-                      <SelectItem value="name">Worker Name</SelectItem>
+                      <SelectItem value="name">Company Name</SelectItem>
                     </SelectContent>
                   </Select>
                   <div className="relative flex-1">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
-                      placeholder={searchType === "passport" ? "Search by Passport Number..." : "Search by Worker Name..."}
+                      placeholder={searchType === "passport" ? "Search by Passport Number..." : "Search by Company Name..."}
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       className="pl-10"
