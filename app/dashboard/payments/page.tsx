@@ -106,6 +106,7 @@ export default function PaymentsPage() {
   const [workerMonthFilter, setWorkerMonthFilter] = useState<string>("all");
   const [workerYearFilter, setWorkerYearFilter] = useState<string>(new Date().getFullYear().toString());
   const [workerPassportSearch, setWorkerPassportSearch] = useState("");
+  const [workerSearchType, setWorkerSearchType] = useState<"passport" | "company">("passport");
 
   const [expMonthFilter, setExpMonthFilter] = useState<string>("all");
   const [expYearFilter, setExpYearFilter] = useState<string>(new Date().getFullYear().toString());
@@ -172,14 +173,15 @@ export default function PaymentsPage() {
 
   const { data: workerPaymentsResponse, isLoading: loadingWorkerPayments, isFetching: fetchingWorkerPayments } =
     useQuery<PaginatedWorkerPaymentResponse>({
-      queryKey: ["workerPayments", workerMonthFilter, workerYearFilter, workerPassportSearch, workerPayPage, workerPayPageSize],
+      queryKey: ["workerPayments", workerMonthFilter, workerYearFilter, workerPassportSearch, workerSearchType, workerPayPage, workerPayPageSize],
       queryFn: () =>
         workerPaymentsApi.getAll(
           workerMonthFilter !== "all" ? workerMonthFilter : undefined,
           workerYearFilter,
-          workerPassportSearch.trim() || undefined,
+          workerSearchType === "passport" ? (workerPassportSearch.trim() || undefined) : undefined,
           workerPayPage,
           workerPayPageSize,
+          workerSearchType === "company" ? (workerPassportSearch.trim() || undefined) : undefined,
         ),
       placeholderData: (prev) => prev,
     });
@@ -238,7 +240,7 @@ export default function PaymentsPage() {
 
   useEffect(() => {
     setWorkerPayPage(1);
-  }, [workerMonthFilter, workerYearFilter, workerPassportSearch]);
+  }, [workerMonthFilter, workerYearFilter, workerPassportSearch, workerSearchType]);
 
   useEffect(() => {
     setExpPage(1);
@@ -762,14 +764,32 @@ export default function PaymentsPage() {
               )}
             </div>
             <div className="flex flex-col gap-3 md:flex-row md:items-center">
-              <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  placeholder="Search by Passport Number..."
-                  value={workerPassportSearch}
-                  onChange={(e) => setWorkerPassportSearch(e.target.value)}
-                  className="pl-10"
-                />
+              <div className="flex flex-1 gap-2">
+                <Select
+                  value={workerSearchType}
+                  onValueChange={(v: "passport" | "company") => {
+                    setWorkerSearchType(v);
+                    setWorkerPassportSearch("");
+                  }}
+                >
+                  <SelectTrigger className="w-[170px] shrink-0">
+                    <Search className="h-4 w-4 mr-2" />
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="passport">Passport Number</SelectItem>
+                    <SelectItem value="company">Company Name</SelectItem>
+                  </SelectContent>
+                </Select>
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    placeholder={workerSearchType === "passport" ? "Search by Passport Number..." : "Search by Company Name..."}
+                    value={workerPassportSearch}
+                    onChange={(e) => setWorkerPassportSearch(e.target.value)}
+                    className="pl-10"
+                  />
+                </div>
               </div>
               <div className="flex gap-2">
                 <Select value={workerMonthFilter} onValueChange={setWorkerMonthFilter}>

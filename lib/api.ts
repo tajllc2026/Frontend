@@ -72,9 +72,9 @@ export const workersApi = {
     const { data } = await apiClient.get(url);
     return data.data || data;
   },
-  searchByCompanyName: async (companyName: string): Promise<Worker[]> => {
+  searchByName: async (name: string): Promise<Worker[]> => {
     const params = new URLSearchParams();
-    params.append("companyName", companyName);
+    params.append("name", name);
     const { data } = await apiClient.get(`/worker/viewOneWorker?${params.toString()}`);
     return data.data || data;
   },
@@ -271,11 +271,12 @@ export const companyPaymentsApi = {
 
 // Worker Payment API (Owner Payment to Worker Monthly)
 export const workerPaymentsApi = {
-  getAll: async (month?: string, year?: string, passportNumber?: string, page = 1, limit = 15): Promise<PaginatedWorkerPaymentResponse> => {
+  getAll: async (month?: string, year?: string, passportNumber?: string, page = 1, limit = 15, companyName?: string): Promise<PaginatedWorkerPaymentResponse> => {
     const params = new URLSearchParams();
     if (month) params.append("month", month.toLowerCase());
     if (year) params.append("year", year);
     if (passportNumber) params.append("passportNumber", passportNumber);
+    if (companyName) params.append("companyName", companyName);
     params.append("page", String(page));
     params.append("limit", String(limit));
     const { data } = await apiClient.get(
