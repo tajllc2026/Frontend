@@ -72,9 +72,9 @@ export const workersApi = {
     const { data } = await apiClient.get(url);
     return data.data || data;
   },
-  searchByCompanyName: async (parentCompany: string): Promise<Worker[]> => {
+  searchByCompanyName: async (companyName: string): Promise<Worker[]> => {
     const params = new URLSearchParams();
-    params.append("parentCompany", parentCompany);
+    params.append("companyName", companyName);
     const { data } = await apiClient.get(`/worker/viewOneWorker?${params.toString()}`);
     return data.data || data;
   },
