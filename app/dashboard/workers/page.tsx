@@ -778,11 +778,11 @@ function WorkersContent() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">All Parent Companies</SelectItem>
-                      <SelectItem value="Taj al rawnaq technical service LLC">
-                        Taj al rawnaq technical service LLC{" "}
+                      <SelectItem value="TAJ AL RAWNAQ TECHNICAL SERVICE LLC">
+                        TAJ AL RAWNAQ TECHNICAL SERVICE LLC{" "}
                       </SelectItem>
-                      <SelectItem value="Sanaa al shams bldg cleaning services">
-                        Sanaa al shams bldg cleaning services
+                      <SelectItem value="SANAA AL SHAMS BLDG CLEANING SERVICES">
+                        SANAA AL SHAMS BLDG CLEANING SERVICES
                       </SelectItem>
                       <SelectItem value="A">Company A</SelectItem>
                       <SelectItem value="B">Company B</SelectItem>
@@ -1258,10 +1258,10 @@ function WorkersContent() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="TAJ AL RAWNAQ TECHNICAL SERVICE LLC">
-                        Taj al rawnaq technical service LLC{" "}
+                        TAJ AL RAWNAQ TECHNICAL SERVICE LLC{" "}
                       </SelectItem>
                       <SelectItem value="SANAA AL SHAMS BLDG CLEANING SERVICES">
-                        Sanaa al shams bldg cleaning services
+                        SANAA AL SHAMS BLDG CLEANING SERVICES
                       </SelectItem>
                       <SelectItem value="A">Company A</SelectItem>
                       <SelectItem value="B">Company B</SelectItem>
@@ -1919,11 +1919,11 @@ function WorkersContent() {
                     <SelectValue placeholder="Select parent company" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Taj al rawnaq technical service LLC">
-                      Taj al rawnaq technical service LLC{" "}
+                    <SelectItem value="TAJ AL RAWNAQ TECHNICAL SERVICE LLC">
+                     TAJ AL RAWNAQ TECHNICAL SERVICE LLC{" "}
                     </SelectItem>
-                    <SelectItem value="Sanaa al shams bldg cleaning services">
-                      Sanaa al shams bldg cleaning services
+                    <SelectItem value="SANAA AL SHAMS BLDG CLEANING SERVICES">
+                      SANAA AL SHAMS BLDG CLEANING SERVICES
                     </SelectItem>
                     <SelectItem value="A">Company A</SelectItem>
                     <SelectItem value="B">Company B</SelectItem>
