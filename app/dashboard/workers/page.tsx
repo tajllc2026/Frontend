@@ -1257,10 +1257,10 @@ function WorkersContent() {
                       <SelectValue placeholder="Select parent company" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Taj al rawnaq technical service LLC">
+                      <SelectItem value="TAJ AL RAWNAQ TECHNICAL SERVICE LLC">
                         Taj al rawnaq technical service LLC{" "}
                       </SelectItem>
-                      <SelectItem value="Sanaa al shams bldg cleaning services">
+                      <SelectItem value="SANAA AL SHAMS BLDG CLEANING SERVICES">
                         Sanaa al shams bldg cleaning services
                       </SelectItem>
                       <SelectItem value="A">Company A</SelectItem>
