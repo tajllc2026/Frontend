@@ -100,6 +100,7 @@ export default function LoginPage() {
                 height={137}
                 style={{ width: "auto", height: "auto" }}
                 className="rounded-xl"
+                unoptimized
               />
             </div>
           </motion.div>
@@ -191,6 +192,7 @@ export default function LoginPage() {
                 height={30}
                 style={{ width: "auto", height: "auto" }}
                 className="rounded-md"
+                unoptimized
               />
               <div>
                 <p className="font-bold text-sm text-primary">TAJ AL RAWNAQ</p>

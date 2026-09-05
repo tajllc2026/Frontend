@@ -37,6 +37,7 @@ export function Footer() {
                 height={30}
                 style={{ width: "auto", height: "auto" }}
                 className="rounded-md"
+                unoptimized
               />
               <div>
                 <p className="font-bold text-sm tracking-wide text-background">

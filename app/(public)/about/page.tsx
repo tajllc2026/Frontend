@@ -207,6 +207,7 @@ export default function AboutPage() {
                     height={191}
                     style={{ width: "auto", height: "auto" }}
                     className="rounded-xl object-contain"
+                    unoptimized
                   />
                 </div>
                 <div className="mt-6 text-center">

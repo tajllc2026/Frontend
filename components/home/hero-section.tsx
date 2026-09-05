@@ -192,6 +192,7 @@ export function HeroSection() {
                       height={27}
                       style={{ width: "auto", height: "auto" }}
                       className="rounded-md"
+                      unoptimized
                     />
                     <div>
                       <p className="text-sm font-bold text-primary">TAJ AL RAWNAQ</p>

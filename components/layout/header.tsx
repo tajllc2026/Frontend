@@ -83,6 +83,7 @@ export function Header() {
               height={33}
               style={{ width: "auto", height: "auto" }}
               className="rounded-md"
+              unoptimized
             />
           </motion.div>
           <div className="hidden sm:block">
