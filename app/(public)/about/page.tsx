@@ -205,9 +205,8 @@ export default function AboutPage() {
                     alt="TRTS Company Logo"
                     width={280}
                     height={191}
-                    style={{ width: "auto", height: "auto" }}
                     className="rounded-xl object-contain"
-                    unoptimized
+                    
                   />
                 </div>
                 <div className="mt-6 text-center">

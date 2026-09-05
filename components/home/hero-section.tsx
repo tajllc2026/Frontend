@@ -190,9 +190,7 @@ export function HeroSection() {
                       alt="TRTS Logo"
                       width={40}
                       height={27}
-                      style={{ width: "auto", height: "auto" }}
                       className="rounded-md"
-                      unoptimized
                     />
                     <div>
                       <p className="text-sm font-bold text-primary">TAJ AL RAWNAQ</p>

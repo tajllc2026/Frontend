@@ -35,9 +35,7 @@ export function Footer() {
                 alt="TRTS Logo"
                 width={44}
                 height={30}
-                style={{ width: "auto", height: "auto" }}
                 className="rounded-md"
-                unoptimized
               />
               <div>
                 <p className="font-bold text-sm tracking-wide text-background">

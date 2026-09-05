@@ -101,9 +101,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             alt="TRTS"
             width={32}
             height={22}
-            style={{ width: "auto", height: "auto" }}
             className="rounded-md"
-            unoptimized
           />
           <span className="font-bold text-sm text-primary">TRTS Portal</span>
         </div>
@@ -133,9 +131,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 alt="TRTS Logo"
                 width={40}
                 height={27}
-                style={{ width: "auto", height: "auto" }}
                 className="rounded-md"
-                unoptimized
               />
               <div>
                 <p className="font-bold text-sm text-primary leading-tight">
@@ -251,9 +247,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                     alt="TRTS"
                     width={36}
                     height={25}
-                    style={{ width: "auto", height: "auto" }}
                     className="rounded-md"
-                    unoptimized
                   />
                   <div>
                     <p className="font-bold text-sm text-primary">

@@ -59,9 +59,7 @@ export default function ForgotPasswordPage() {
                 alt="TRTS Logo"
                 width={200}
                 height={137}
-                style={{ width: "auto", height: "auto" }}
                 className="rounded-xl"
-                unoptimized
               />
             </div>
           </motion.div>
@@ -147,9 +145,7 @@ export default function ForgotPasswordPage() {
                 alt="TRTS Logo"
                 width={44}
                 height={30}
-                style={{ width: "auto", height: "auto" }}
                 className="rounded-md"
-                unoptimized
               />
               <div>
                 <p className="font-bold text-sm text-primary">TAJ AL RAWNAQ</p>
