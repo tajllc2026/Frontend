@@ -184,7 +184,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                     alt={user?.name || "User"}
                     width={36}
                     height={36}
-                    className="h-full w-full object-cover"
+                    className="object-cover"
                   />
                 ) : (
                   <span className="text-sm font-bold text-primary">
@@ -306,7 +306,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                         alt={user?.name || "User"}
                         width={36}
                         height={36}
-                        className="h-full w-full object-cover"
+                        className="object-cover"
                       />
                     ) : (
                       <span className="text-sm font-bold text-primary">
