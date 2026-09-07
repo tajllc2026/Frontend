@@ -185,6 +185,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                     width={36}
                     height={36}
                     className="object-cover"
+                    unoptimized
                   />
                 ) : (
                   <span className="text-sm font-bold text-primary">
@@ -307,6 +308,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                         width={36}
                         height={36}
                         className="object-cover"
+                        unoptimized
                       />
                     ) : (
                       <span className="text-sm font-bold text-primary">
